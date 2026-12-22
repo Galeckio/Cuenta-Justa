@@ -1,0 +1,3560 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>CuentaJusta v2.4 — Divide la cuenta exactamente</title>
+  <style>
+    /* =====================================================================
+       ESTILOS INLINE 100% BLINDADOS + ESCALADO DE FUENTE Y TEMAS
+       ===================================================================== */
+    :root {
+      --font-scale: 1;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --header-bg: #0f172a;
+      --header-text: #ffffff;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --emerald-600: #059669;
+      --emerald-700: #047857;
+      --emerald-500: #10b981;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+      --red-600: #dc2626;
+      --red-500: #ef4444;
+      --red-100: #fee2e2;
+      --red-50: #fef2f2;
+      --indigo-600: #4f46e5;
+      --indigo-100: #e0e7ff;
+      --indigo-50: #eef2ff;
+      --amber-600: #d97706;
+      --amber-100: #fef3c7;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.12);
+      --shadow-lg: 0 10px 28px rgba(15, 23, 42, 0.25);
+    }
+
+    /* TEMA 2: SEPIA / LECTURA CÓMODA */
+    html[data-theme="sepia"] {
+      --bg: #f4ecd8;
+      --surface: #fbf6e9;
+      --surface-alt: #f0e6cc;
+      --border: #dfd1b0;
+      --border-strong: #c9b58c;
+      --text: #3b2f1e;
+      --text-muted: #665239;
+      --header-bg: #3b2f1e;
+      --header-text: #fbf6e9;
+      --slate-900: #3b2f1e;
+      --slate-800: #4e3f29;
+      --slate-700: #5c4a32;
+      --slate-200: #dfd1b0;
+      --slate-100: #ebe0c4;
+      --emerald-600: #2f6f4e;
+      --emerald-700: #22543a;
+      --emerald-500: #3f8f66;
+      --emerald-100: #d6eadf;
+      --emerald-50: #eaf4ee;
+    }
+
+    /* TEMA 3: ALTO CONTRASTE */
+    html[data-theme="contrast"] {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-alt: #f2f2f2;
+      --border: #000000;
+      --border-strong: #000000;
+      --text: #000000;
+      --text-muted: #1a1a1a;
+      --header-bg: #000000;
+      --header-text: #ffffff;
+      --slate-900: #000000;
+      --slate-800: #111111;
+      --slate-700: #222222;
+      --slate-200: #d9d9d9;
+      --slate-100: #ebebeb;
+      --emerald-600: #005c38;
+      --emerald-700: #004228;
+      --emerald-500: #007a4b;
+      --emerald-100: #ccebd9;
+      --emerald-50: #e6f5ec;
+      --red-600: #b30000;
+      --red-50: #ffe6e6;
+    }
+
+    /* TEMA 4: MODO OSCURO SUAVE */
+    html[data-theme="dark"] {
+      --bg: #111827;
+      --surface: #1f2937;
+      --surface-alt: #283548;
+      --border: #374151;
+      --border-strong: #4b5563;
+      --text: #f3f4f6;
+      --text-muted: #cbd5e1;
+      --header-bg: #0b1220;
+      --header-text: #f9fafb;
+      --slate-900: #0b1220;
+      --slate-800: #1f2937;
+      --slate-700: #e5e7eb;
+      --slate-200: #374151;
+      --slate-100: #283548;
+      --emerald-600: #10b981;
+      --emerald-700: #34d399;
+      --emerald-500: #10b981;
+      --emerald-100: rgba(16, 185, 129, 0.25);
+      --emerald-50: rgba(16, 185, 129, 0.14);
+      --red-600: #f87171;
+      --red-50: rgba(239, 68, 68, 0.18);
+      --red-100: rgba(239, 68, 68, 0.28);
+      --indigo-600: #818cf8;
+      --indigo-50: rgba(99, 102, 241, 0.18);
+      --indigo-100: rgba(99, 102, 241, 0.3);
+      --amber-600: #fbbf24;
+      --amber-100: rgba(245, 158, 11, 0.22);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: calc(16px * var(--font-scale));
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-size: 1rem;
+      min-height: 100vh;
+      padding-bottom: 5.8rem;
+    }
+
+    h1, h2, h3, h4, p { margin: 0; }
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: inherit;
+    }
+    button { cursor: pointer; border: none; background: none; }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .hidden { display: none !important; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ---- CABECERA Y BARRA FIJA ---- */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--header-bg);
+      color: var(--header-text);
+      box-shadow: var(--shadow-md);
+    }
+    .header-inner {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 0.65rem 0.85rem;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+      flex-wrap: wrap;
+    }
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .brand-logo {
+      width: 2.2rem;
+      height: 2.2rem;
+      border-radius: 10px;
+      background: var(--emerald-500);
+      color: #022c22;
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title-row {
+      display: flex;
+      align-items: baseline;
+      gap: 0.4rem;
+    }
+    .brand-title { font-size: 1.05rem; font-weight: 800; line-height: 1.15; }
+    .brand-subtitle { font-size: 0.72rem; opacity: 0.8; margin-top: 2px; }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-shrink: 1;
+      min-width: 0;
+      max-width: 100%;
+      flex-wrap: wrap;
+    }
+    .version-tag {
+      font-size: 0.65rem;
+      opacity: 0.85;
+      font-weight: 700;
+      padding: 0.18rem 0.4rem;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.12);
+    }
+    .btn-header-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.38rem 0.68rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-config {
+      background: rgba(16, 185, 129, 0.25);
+      color: #a7f3d0;
+      border: 1px solid rgba(52, 211, 153, 0.5);
+    }
+    .btn-help {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+    }
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.35rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 0.45rem 0.35rem;
+    }
+    .stat-box {
+      text-align: center;
+      padding: 0.25rem 0.15rem;
+      border-radius: 10px;
+      min-width: 0;
+    }
+    .stat-box.mid {
+      border-left: 1px solid rgba(255,255,255,0.18);
+      border-right: 1px solid rgba(255,255,255,0.18);
+      border-radius: 0;
+    }
+    .stat-label {
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.8;
+      font-weight: 700;
+    }
+    .stat-value {
+      font-size: 0.96rem;
+      font-weight: 800;
+      margin-top: 1px;
+    }
+    .stat-paid { color: #7dd3fc; }
+    .stat-pending-red {
+      background: rgba(239, 68, 68, 0.26);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+    }
+    .stat-pending-red .stat-label,
+    .stat-pending-red .stat-value { color: #fecaca; }
+    .stat-pending-green {
+      background: rgba(16, 185, 129, 0.24);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+    }
+    .stat-pending-green .stat-label,
+    .stat-pending-green .stat-value { color: #a7f3d0; }
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255,255,255,0.14);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.5rem;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--emerald-500);
+      transition: width 0.25s ease;
+    }
+
+    /* ---- CONTENEDOR PRINCIPAL ---- */
+    .main-container {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 0.75rem 0.75rem 1.5rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 0.8rem;
+      min-width: 0;
+    }
+    .card-title { font-size: 1.1rem; font-weight: 800; color: var(--text); }
+    .card-subtitle { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+    .section-title { font-size: 0.94rem; font-weight: 800; color: var(--text); }
+
+    /* ---- BOTONES ---- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: background 0.15s ease, transform 0.1s ease;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .btn-sm { padding: 0.48rem 0.72rem; font-size: 0.82rem; border-radius: 10px; }
+    .btn-xs { padding: 0.35rem 0.6rem; font-size: 0.75rem; border-radius: 8px; }
+    .btn-block { width: 100%; }
+    .btn-primary { background: var(--emerald-600); color: #fff; }
+    .btn-primary:hover { background: var(--emerald-700); }
+    .btn-dark { background: var(--slate-900); color: #fff; }
+    .btn-dark:hover { background: var(--slate-800); }
+    .btn-indigo { background: var(--indigo-600); color: #fff; }
+    .btn-danger { background: var(--red-50); color: var(--red-600); border: 1px solid #fecaca; }
+    .btn-danger-solid { background: var(--red-600); color: #fff; }
+    .btn-light { background: var(--slate-100); color: var(--slate-700); border: 1px solid var(--border); }
+
+    .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .btn-row > .btn, .btn-row > label.btn { flex: 1 1 auto; }
+
+    /* ---- INPUTS ---- */
+    .input, .textarea, .select {
+      width: 100%;
+      min-width: 0;
+      padding: 0.65rem 0.78rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 0.92rem;
+      color: var(--text);
+      outline: none;
+    }
+    .input:focus, .textarea:focus, .select:focus {
+      border-color: var(--emerald-500);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+    .field-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.5rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+    @media (max-width: 420px) {
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* ---- ZONA SUBIDA DE FOTO ---- */
+    .upload-box {
+      display: block;
+      border: 2px dashed var(--border-strong);
+      background: var(--surface-alt);
+      border-radius: 16px;
+      padding: 1.2rem 0.85rem;
+      text-align: center;
+      cursor: pointer;
+      margin-top: 0.65rem;
+    }
+    .upload-icon-wrap {
+      width: 3rem;
+      height: 3rem;
+      margin: 0 auto 0.5rem;
+      border-radius: 14px;
+      background: var(--slate-900);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .preview-wrap {
+      margin-top: 0.75rem;
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      text-align: center;
+    }
+    .preview-img {
+      max-height: 240px;
+      max-width: 100%;
+      display: block;
+      margin: 0 auto;
+    }
+    .preview-remove {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(15, 23, 42, 0.88);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    /* ---- BANNER / AVISO ---- */
+    .banner {
+      border-radius: 14px;
+      padding: 0.65rem 0.78rem;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-top: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .banner-indigo { background: var(--indigo-50); border: 1px solid var(--indigo-100); color: var(--indigo-600); }
+    .banner-emerald { background: var(--emerald-50); border: 1px solid var(--emerald-100); color: var(--emerald-700); }
+    .banner-slate { background: var(--surface-alt); border: 1px solid var(--border); color: var(--text-muted); }
+
+    /* ---- BADGES ---- */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.52rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-slate { background: var(--slate-100); color: var(--slate-700); }
+    .badge-emerald { background: var(--emerald-100); color: var(--emerald-700); }
+    .badge-red { background: var(--red-100); color: var(--red-600); }
+    .badge-amber { background: var(--amber-100); color: var(--amber-600); }
+    .badge-indigo { background: var(--indigo-100); color: var(--indigo-600); }
+
+    /* ---- LISTAS DE ITEMS ---- */
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0.7rem 0.75rem;
+      border-radius: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      margin-bottom: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .item-row:last-child { margin-bottom: 0; }
+    .qty-pill {
+      display: inline-block;
+      background: var(--slate-900);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.14rem 0.42rem;
+      border-radius: 7px;
+      margin-right: 0.38rem;
+    }
+
+    /* ---- CHIPS DE PERSONAS EN REPARTIR ---- */
+    .people-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .person-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 0.38rem 0.5rem 0.38rem 0.62rem;
+      min-height: 2.7rem;
+      max-width: 100%;
+    }
+    .person-chip.has-active {
+      background: var(--emerald-50);
+      border-color: var(--emerald-500);
+    }
+    .person-chip.selected-person {
+      background: var(--emerald-100);
+      border-color: var(--emerald-600);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+    }
+    .person-chip-main {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      padding: 0;
+      min-width: 0;
+    }
+    .person-chip-name {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+      word-break: break-word;
+    }
+    .person-chip-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .person-chip-count {
+      background: var(--emerald-600);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.14rem 0.4rem;
+      border-radius: 999px;
+    }
+    .person-chip-minus {
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: 9px;
+      background: var(--red-50);
+      color: var(--red-600);
+      border: 1px solid #fecaca;
+      font-size: 1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .person-chip-remove {
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 999px;
+      background: var(--slate-200);
+      color: var(--slate-700);
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ---- TARJETAS DE PRODUCTO EN REPARTIR ---- */
+    .product-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 0.75rem;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+    }
+    .product-card.active {
+      border-color: var(--emerald-500);
+      background: var(--emerald-50);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    }
+    .product-card.completed {
+      background: var(--slate-100);
+      border-color: var(--border-strong);
+      opacity: 0.75;
+    }
+    .product-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+    .product-name {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .product-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .product-allocs {
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed var(--border-strong);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+    .alloc-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 0.16rem 0.5rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* ---- SUBPESTAÑAS ---- */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      background: var(--slate-200);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 0.75rem;
+    }
+    .segmented button {
+      padding: 0.56rem 0.62rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ---- SELECTOR DE SÍMBOLO ---- */
+    .symbol-group {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .symbol-btn {
+      padding: 0.38rem 0.58rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      border-right: 1px solid var(--border);
+    }
+    .symbol-btn:last-child { border-right: none; }
+    .symbol-btn.active {
+      background: var(--slate-900);
+      color: #fff;
+    }
+
+    /* ---- NAVEGACIÓN INFERIOR FIJA ---- */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+    }
+    .bottom-nav-inner {
+      max-width: 740px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      min-height: 4.1rem;
+      padding: 0.25rem 0;
+    }
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.2rem;
+    }
+    .nav-btn.active {
+      color: var(--emerald-600);
+      font-weight: 800;
+    }
+
+    /* ---- MODAL ---- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.85rem;
+    }
+    .modal-card {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 1.1rem;
+      box-shadow: var(--shadow-lg);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .modal-title { font-size: 1.05rem; font-weight: 800; }
+    .modal-close {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 999px;
+      background: var(--slate-100);
+      color: var(--text);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .modal-body { font-size: 0.9rem; color: var(--text); max-height: 60vh; overflow-y: auto; }
+    .modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      margin-top: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    /* ---- TOAST ---- */
+    .toast {
+      position: fixed;
+      bottom: 4.9rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 70;
+      background: var(--slate-900);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.62rem 1rem;
+      border-radius: 999px;
+      box-shadow: var(--shadow-lg);
+      max-width: calc(100vw - 24px);
+      text-align: center;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 1.4rem 0.75rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.55rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 0.4rem;
+      cursor: pointer;
+    }
+    .check-row input { width: 1.15rem; height: 1.15rem; accent-color: var(--emerald-600); }
+
+    .text-preview {
+      width: 100%;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.65rem 0.75rem;
+      font-size: 0.8rem;
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--text);
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    /* ---- ATENDIENTES EN UNA SOLA LÍNEA COMPACTA ---- */
+    .attendee-inline-row {
+      display: flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.48rem 0.62rem;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      margin-bottom: 0.4rem;
+      flex-wrap: nowrap;
+    }
+    .attendee-inline-name {
+      font-weight: 800;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 72px;
+      flex: 1 1 auto;
+    }
+    .btn-emoji-pick {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 0;
+    }
+    .attendee-inline-note {
+      width: 6.5rem;
+      max-width: 32vw;
+      flex: 0 0 auto;
+      padding: 0.34rem 0.48rem;
+      font-size: 0.78rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+    .emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.38rem;
+      margin-top: 0.25rem;
+    }
+    .emoji-option-btn {
+      font-size: 1.25rem;
+      padding: 0.48rem 0.2rem;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ---- IMPORTADOR EMBEBIDO ---- */
+    .import-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.75rem;
+    }
+    .textarea-embed-wrap {
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .textarea-embed-wrap textarea {
+      width: 100%;
+      border: none;
+      background: var(--surface);
+      color: var(--text);
+      padding: 0.65rem 0.75rem;
+      outline: none;
+      resize: vertical;
+      display: block;
+      font-size: 0.85rem;
+    }
+    .textarea-embed-bar {
+      display: flex;
+      gap: 0.5rem;
+      padding: 0.5rem;
+      background: var(--surface-alt);
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .textarea-embed-bar .btn { flex: 1 1 auto; }
+
+    /* ---- CHIPS CONFIGURACIÓN (FUENTE Y TEMA) ---- */
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.45rem;
+    }
+    .option-pill {
+      padding: 0.6rem 0.5rem;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-align: center;
+    }
+    .option-pill.active {
+      border-color: var(--emerald-600);
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================= BARRA SUPERIOR FIJA ======================= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <div class="brand-left">
+          <div class="brand-logo">CJ</div>
+          <div style="min-width:0;">
+            <div class="brand-title-row">
+              <div class="brand-title">CuentaJusta</div>
+              <span class="version-tag">v2.4</span>
+            </div>
+            <div id="header-context" class="brand-subtitle truncate">Sin evento seleccionado</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn-header-pill btn-config" onclick="openConfigModal()">⚙️ Configuración</button>
+          <button type="button" class="btn-header-pill btn-help" onclick="openHelpModal()">Ayuda</button>
+          <button type="button" class="btn-header-pill btn-help" id="btn-save-now" onclick="saveNow()">💾 Guardar</button>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-box">
+          <div id="stat-total-label" class="stat-label">TOTAL TICKET</div>
+          <div id="stat-total" class="stat-value tabular">0,00 €</div>
+        </div>
+        <div class="stat-box mid">
+          <div class="stat-label">PAGADO</div>
+          <div id="stat-paid" class="stat-value stat-paid tabular">0,00 €</div>
+        </div>
+        <div id="stat-pending-box" class="stat-box stat-pending-green">
+          <div id="stat-pending-label" class="stat-label">FALTA</div>
+          <div id="stat-pending" class="stat-value tabular">0,00 €</div>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div id="progress-bar" class="progress-fill"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================= CONTENIDO PRINCIPAL ======================= -->
+  <main class="main-container">
+
+    <!-- ================= PESTAÑA 1: TICKET ================= -->
+    <section id="tab-ticket">
+      <div class="card">
+        <div class="card-title">1. Ticket del evento</div>
+        <div class="card-subtitle">Haz una foto al ticket para leerlo con IA (Gemini) o con OCR local sin IA.</div>
+
+        <div id="ticket-fixed-notice" class="banner banner-indigo hidden">
+          <div>
+            <strong>Este evento usa precios fijos (cuotas).</strong><br />
+            No necesitas ticket si no hay cuenta de restaurante.
+          </div>
+          <button type="button" class="btn btn-indigo btn-xs" onclick="switchTab('assign')">Ir a Repartir</button>
+        </div>
+
+        <label for="ticket-file-input" class="upload-box">
+          <div class="upload-icon-wrap">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+          </div>
+          <div style="font-weight:800;">Hacer foto o subir imagen del ticket</div>
+          <div id="selected-file-name" style="font-size:0.78rem;color:var(--text-muted);margin-top:3px;">JPG, PNG o WebP desde tu móvil</div>
+          <input id="ticket-file-input" type="file" accept="image/*" class="hidden" onchange="handleImageSelected(event)" />
+        </label>
+
+        <div id="image-preview-wrap" class="hidden">
+          <div class="preview-wrap">
+            <img id="image-preview" class="preview-img" alt="Vista previa del ticket" />
+            <button type="button" class="preview-remove" onclick="clearSelectedImage()">Quitar</button>
+          </div>
+          <div class="btn-row" style="margin-top:0.65rem;">
+            <button id="btn-analyze-ai" type="button" class="btn btn-primary" onclick="analyzeTicketWithAI()">
+              ⚡ Escanear con IA (Gemini)
+            </button>
+            <button id="btn-analyze-ocr" type="button" class="btn btn-dark" onclick="analyzeTicketWithLocalOCR()">
+              🔍 OCR sin IA
+            </button>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top:0.75rem;padding-top:0.75rem;border-top:1px solid var(--border);">
+          <button type="button" class="btn btn-dark" onclick="openLinkEventModal()">📅 EVENTO</button>
+          <button type="button" class="btn btn-danger" onclick="confirmClearTicket()">Vaciar ticket</button>
+        </div>
+      </div>
+
+      <!-- Añadir línea manual -->
+      <div class="card">
+        <div class="section-title" style="margin-bottom:0.6rem;">Añadir línea manualmente</div>
+        <form onsubmit="addManualItem(event)" style="display:grid;gap:0.5rem;">
+          <input id="manual-name" type="text" class="input" required placeholder="Producto (ej. Copa cerveza, Bravas, Café...)" />
+          <div class="grid-3">
+            <div>
+              <label class="field-label">Cantidad</label>
+              <input id="manual-qty" type="number" min="1" step="1" value="1" class="input" required />
+            </div>
+            <div>
+              <label class="field-label">Precio (€)</label>
+              <input id="manual-price" type="number" min="0" step="0.01" class="input" required placeholder="0.00" />
+            </div>
+            <div>
+              <label class="field-label">Tipo precio</label>
+              <select id="manual-price-mode" class="select">
+                <option value="unit">Unitario</option>
+                <option value="total">Total línea</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-dark btn-block">Añadir al ticket</button>
+        </form>
+      </div>
+
+      <!-- Lista de líneas del ticket -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.6rem;gap:0.5rem;">
+          <div class="section-title">Líneas del ticket (<span id="ticket-lines-count">0</span>)</div>
+          <span id="ticket-subtotal-badge" class="badge badge-slate tabular">0,00 €</span>
+        </div>
+        <div id="ticket-lines-list"></div>
+      </div>
+    </section>
+
+    <!-- ================= PESTAÑA 2: REPARTIR ================= -->
+    <section id="tab-assign" class="hidden">
+      <div class="card">
+        <div class="grid-2" style="margin-bottom:0.6rem;">
+          <div>
+            <label class="field-label">Evento activo</label>
+            <select id="assign-event-select" class="select" onchange="selectActiveEvent(this.value)"></select>
+          </div>
+          <div>
+            <label class="field-label">Cargar desde grupo</label>
+            <select id="assign-group-loader" class="select" onchange="loadGroupIntoParticipants(this.value)"></select>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.5rem;flex-wrap:wrap;">
+          <div class="section-title">Participantes (<span id="assign-people-count">0</span>)</div>
+          <button type="button" class="btn btn-light btn-xs" onclick="openQuickAddParticipantModal()">+ Añadir persona</button>
+        </div>
+
+        <div id="active-product-banner" class="banner banner-slate" style="margin-top:0;margin-bottom:0.6rem;">
+          <span>Toca un <strong>producto</strong> o una <strong>persona</strong> para seleccionarlo en verde.</span>
+        </div>
+
+        <div id="assign-people-chips" class="people-chips"></div>
+      </div>
+
+      <div id="assign-fixed-card" class="card hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.5rem;flex-wrap:wrap;">
+          <div>
+            <div class="section-title">Precios fijos / Cuotas del evento</div>
+            <div class="card-subtitle">Toca una cuota y luego a las personas (o al revés).</div>
+          </div>
+          <button type="button" class="btn btn-indigo btn-xs" onclick="autoApplyFixedRatesFromNotes()">Auto desde notas</button>
+        </div>
+        <div id="assign-fixed-list"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.6rem;flex-wrap:wrap;">
+          <div>
+            <div class="section-title">Productos del ticket</div>
+            <div class="card-subtitle">Al completarse pasan a gris y bajan al final.</div>
+          </div>
+          <button id="btn-split-equal" type="button" class="btn btn-indigo btn-xs" onclick="openSplitEqualModal()">Dividir a partes iguales</button>
+          <button type="button" class="btn btn-dark btn-xs" onclick="splitPending()">Repartir lo que falta entre todos</button>
+          <button type="button" class="btn btn-light btn-xs" onclick="undoAssign()" aria-label="Deshacer último reparto" title="Deshacer">↶</button>
+          <button type="button" class="btn btn-light btn-xs" onclick="showTicketPhoto()" aria-label="Ver foto del ticket" title="Ver foto del ticket">🧾</button>
+        </div>
+        <div id="assign-products-list"></div>
+      </div>
+    </section>
+
+    <!-- ================= PESTAÑA 3: RESUMEN ================= -->
+    <section id="tab-summary" class="hidden">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:0.6rem;">3. Resumen y cobro</div>
+
+        <div class="grid-3" style="margin-bottom:0.6rem;">
+          <div>
+            <label class="field-label">Propina</label>
+            <select id="tip-type" class="select" onchange="saveSettings(); renderSummary()">
+              <option value="none">Ninguna</option>
+              <option value="pct">Porcentaje (%)</option>
+              <option value="eur">Importe (€)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Valor</label>
+            <input id="tip-value" type="number" min="0" step="0.1" value="0" class="input" oninput="saveSettings(); renderSummary()" />
+          </div>
+          <div>
+            <label class="field-label">Redondeo</label>
+            <select id="round-mode" class="select" onchange="saveSettings(); renderSummary()">
+              <option value="none">Exacto</option>
+              <option value="0.10">0,10 € ↑</option>
+              <option value="0.50">0,50 € ↑</option>
+              <option value="1">1,00 € ↑</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-bottom:0.75rem;">
+          <label class="field-label">Teléfono Bizum (opcional)</label>
+          <input id="bizum-phone" type="tel" class="input" placeholder="Ej. 600 123 456" oninput="saveSettings(); renderSummary()" />
+        </div>
+
+        <div class="segmented">
+          <button type="button" id="fmt-whatsapp" class="active" onclick="setSummaryFormat('whatsapp')">WhatsApp</button>
+          <button type="button" id="fmt-email" onclick="setSummaryFormat('email')">Correo electrónico</button>
+        </div>
+
+        <div id="summary-text-preview" class="text-preview" style="margin-bottom:0.6rem;"></div>
+
+        <button type="button" class="btn btn-primary btn-block" onclick="copySummaryText()">
+          <span id="copy-summary-label">Copiar texto para WhatsApp</span>
+        </button>
+      </div>
+
+      <div id="summary-people-cards"></div>
+    </section>
+
+    <!-- ================= PESTAÑA 4: GRUPOS Y EVENTOS ================= -->
+    <section id="tab-groups" class="hidden">
+      <div class="segmented">
+        <button type="button" id="subtab-groups-btn" class="active" onclick="setGroupsSubtab('groups')">Grupos</button>
+        <button type="button" id="subtab-events-btn" onclick="setGroupsSubtab('events')">Eventos</button>
+      </div>
+
+      <!-- SUBPESTAÑA A: GRUPOS -->
+      <div id="subtab-groups">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.6rem;flex-wrap:wrap;">
+            <div class="card-title">Mis grupos</div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openNewGroupModal()">+ Nuevo grupo</button>
+          </div>
+          <div id="groups-list"></div>
+        </div>
+
+        <div id="group-editor-card" class="card hidden">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <div>
+              <div class="section-title">Editando: <span id="editing-group-name" style="color:var(--emerald-700);"></span></div>
+              <div class="card-subtitle"><span id="editing-group-count">0</span> personas · Guardado automático en IDB</div>
+            </div>
+            <div style="display:flex;gap:0.38rem;">
+              <button type="button" class="btn btn-light btn-xs" onclick="openRenameGroupModal()">Renombrar</button>
+              <button type="button" class="btn btn-danger btn-xs" onclick="confirmDeleteGroup()">Eliminar</button>
+            </div>
+          </div>
+
+          <form onsubmit="addMemberToGroup(event)" style="display:grid;gap:0.5rem;margin-bottom:0.75rem;">
+            <div style="display:flex;gap:0.38rem;align-items:center;flex-wrap:wrap;">
+              <input id="new-member-name" type="text" class="input" style="flex:1 1 150px;" required placeholder="Nombre de la persona..." />
+              <div class="symbol-group" aria-label="Símbolo">
+                <button type="button" class="symbol-btn active" id="sym-new-female" title="Mujer" onclick="setNewMemberSymbol('♀️')">♀️</button>
+                <button type="button" class="symbol-btn" id="sym-new-male" title="Hombre" onclick="setNewMemberSymbol('♂️')">♂️</button>
+                <button type="button" class="symbol-btn" id="sym-new-none" title="Sin símbolo" onclick="setNewMemberSymbol('')">No</button>
+              </div>
+              <button type="submit" class="btn btn-dark btn-sm">Añadir</button>
+            </div>
+          </form>
+
+          <!-- IMPORTADOR POR LOTES EN GRUPOS -->
+          <div class="import-box" style="margin-bottom:0.75rem;">
+            <div class="section-title" style="font-size:0.86rem;margin-bottom:0.2rem;">Añadir en lote (texto sin refinar)</div>
+            <div class="card-subtitle" style="margin-bottom:0.5rem;">Pega una lista de WhatsApp. Solo extrae nombres y deduce sexo con <code>🟣</code>/<code>♀️</code> o <code>🎱</code>/<code>♂️</code>. Desecha fecha, hora y lugar.</div>
+            <div class="textarea-embed-wrap">
+              <textarea id="group-batch-import" rows="5" placeholder=""></textarea>
+              <div class="textarea-embed-bar">
+                <button type="button" class="btn btn-primary btn-sm" onclick="importBatchIntoGroup()">Extraer y añadir al grupo</button>
+                <button type="button" class="btn btn-light btn-sm" onclick="document.getElementById('group-batch-import').value=''">Limpiar</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="group-members-list"></div>
+        </div>
+      </div>
+
+      <!-- SUBPESTAÑA B: EVENTOS -->
+      <div id="subtab-events" class="hidden">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.6rem;flex-wrap:wrap;">
+            <div class="card-title">Mis eventos</div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openNewEventModal()">+ Nuevo evento</button>
+          </div>
+          <div id="events-list"></div>
+        </div>
+
+        <div id="event-editor-card" class="card hidden">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.6rem;">
+            <div class="section-title">Detalles del evento</div>
+            <div style="display:flex;gap:0.38rem;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-xs" onclick="useEditingEvent()">Usar en Repartir / Ticket</button>
+              <button type="button" class="btn btn-light btn-xs" onclick="duplicateEvent()">Duplicar</button>
+              <button type="button" class="btn btn-danger btn-xs" onclick="confirmDeleteEvent()">Eliminar</button>
+            </div>
+          </div>
+
+          <div style="display:grid;gap:0.5rem;margin-bottom:0.85rem;">
+            <div>
+              <label class="field-label">Nombre del evento</label>
+              <input id="ev-name" type="text" class="input" oninput="updateEditingEventField('name', this.value)" placeholder="Ej. Cena de viernes, Calçotada..." />
+            </div>
+            <div class="grid-2">
+              <div>
+                <label class="field-label">Fecha</label>
+                <input id="ev-date" type="date" class="input" onchange="updateEditingEventField('date', this.value)" />
+              </div>
+              <div>
+                <label class="field-label">Hora</label>
+                <input id="ev-time" type="time" class="input" onchange="updateEditingEventField('time', this.value)" />
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Dirección / enlace de Google Maps (opcional)</label>
+              <input id="ev-location" type="text" class="input" oninput="updateEditingEventField('location', this.value)" placeholder="Calle o https://maps.app.goo.gl/..." />
+            </div>
+            <div>
+              <label class="field-label">Notas generales (opcional)</label>
+              <textarea id="ev-notes" rows="2" class="textarea" oninput="updateEditingEventField('notes', this.value)" placeholder="Parking, indicaciones, observaciones..."></textarea>
+            </div>
+          </div>
+
+          <div style="padding-top:0.75rem;border-top:1px solid var(--border);margin-bottom:0.85rem;">
+            <div class="section-title" style="margin-bottom:0.38rem;">Tarifas / Precios fijos (opcional)</div>
+            <div class="card-subtitle" style="margin-bottom:0.5rem;">Para eventos sin ticket (ej. calçots 15 €, sin calçots 5 €).</div>
+            <form onsubmit="addFixedRateToEvent(event)" style="display:flex;gap:0.38rem;margin-bottom:0.5rem;flex-wrap:wrap;">
+              <input id="ev-rate-label" type="text" class="input" style="flex:1 1 130px;" required placeholder="Etiqueta (ej. calçots)" />
+              <input id="ev-rate-price" type="number" min="0" step="0.01" class="input" style="width:6.2rem;" required placeholder="€" />
+              <button type="submit" class="btn btn-dark btn-sm">Añadir</button>
+            </form>
+            <div id="ev-rates-list"></div>
+          </div>
+
+          <div style="padding-top:0.75rem;border-top:1px solid var(--border);margin-bottom:0.85rem;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.5rem;">
+              <div class="section-title">Asistentes (<span id="ev-attendees-count">0</span>)</div>
+              <button type="button" class="btn btn-light btn-xs" onclick="openAddFromGroupToEventModal()">+ Desde grupo</button>
+            </div>
+
+            <form onsubmit="addGuestToEvent(event)" style="display:flex;gap:0.38rem;flex-wrap:wrap;margin-bottom:0.6rem;">
+              <input id="ev-guest-name" type="text" class="input" style="flex:1 1 130px;" required placeholder="Invitado puntual..." />
+              <input id="ev-guest-note" type="text" class="input" style="flex:0 1 115px;" placeholder="Nota (🥩, +1)" />
+              <div class="symbol-group">
+                <button type="button" class="symbol-btn active" id="sym-ev-female" onclick="setNewGuestSymbol('♀️')">♀️</button>
+                <button type="button" class="symbol-btn" id="sym-ev-male" onclick="setNewGuestSymbol('♂️')">♂️</button>
+                <button type="button" class="symbol-btn" id="sym-ev-none" onclick="setNewGuestSymbol('')">No</button>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Añadir</button>
+            </form>
+
+            <div id="ev-attendees-list"></div>
+          </div>
+
+          <div class="import-box" style="margin-bottom:0.75rem;">
+            <div class="section-title" style="font-size:0.86rem;margin-bottom:0.2rem;">Importar lista desde WhatsApp</div>
+            <div class="card-subtitle" style="margin-bottom:0.5rem;">Pega el mensaje del chat. Ignora automáticamente fecha, hora y lugar.</div>
+            <div class="textarea-embed-wrap">
+              <textarea id="ev-whatsapp-import" rows="4" placeholder="♀️ Ana (🥩 carne)&#10;♂️ Carlos (🐟 pescado)"></textarea>
+              <div class="textarea-embed-bar">
+                <button type="button" class="btn btn-primary btn-sm" onclick="importWhatsAppIntoEvent()">Añadir a asistentes</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="confirmClearAllAttendees()">Borrar asistentes</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-dark btn-block" onclick="copyEventListForWhatsApp()">
+            📋 Copiar evento para WhatsApp
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================= NAVEGACIÓN INFERIOR FIJA ======================= -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button type="button" id="nav-ticket" class="nav-btn active" onclick="switchTab('ticket')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+        <span>Ticket</span>
+      </button>
+      <button type="button" id="nav-assign" class="nav-btn" onclick="switchTab('assign')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+        <span>Repartir</span>
+      </button>
+      <button type="button" id="nav-summary" class="nav-btn" onclick="switchTab('summary')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+        <span>Resumen</span>
+      </button>
+      <button type="button" id="nav-groups" class="nav-btn" onclick="switchTab('groups')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        <span>Grupos</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ======================= MODAL ======================= -->
+  <div id="modal-overlay" class="modal-overlay hidden" onclick="if(event.target===this) closeModal()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div id="modal-title" class="modal-title"></div>
+        <button type="button" class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-foot" class="modal-foot"></div>
+    </div>
+  </div>
+
+  <!-- ======================= TOAST ======================= -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ======================= LÓGICA JAVASCRIPT ======================= -->
+  <script>
+    const APP_VERSION = 'v2.4';
+    const APP_AUTHOR = 'Fran Sixto';
+    const APP_DATE = '21/12/2026';
+
+    // Claves antiguas de localStorage (para migración automática a IndexedDB)
+    const LEGACY_STORAGE_KEY = 'cuentajusta_app_state_v2';
+    const LEGACY_API_KEY_STORAGE = 'cuentajusta_gemini_api_key';
+    const LEGACY_MODELS_CACHE_KEY = 'cuentajusta_gemini_models_v1';
+    const LEGACY_SELECTED_MODEL_KEY = 'cuentajusta_gemini_selected_model_v1';
+
+    // IndexedDB
+    const IDB_NAME = 'cuentajusta_db';
+    const IDB_VERSION = 1;
+    const IDB_STORE = 'kv';
+    let idbInstance = null;
+
+    const FONT_SCALES = {
+      normal: 1,
+      large: 1.15,
+      xlarge: 1.3,
+      xxlarge: 1.45
+    };
+
+    const QUICK_EMOJIS = [
+      '🥩', '🐟', '🥗', '🌱', '🍕', '🍔',
+      '🍺', '🍷', '🥤', '☕', '🍰', '🚗',
+      '+1', '+2', '❓', '⏰', '✅', '🎉'
+    ];
+
+    let app = {
+      groups: [],
+      events: [],
+      activeEventId: null,
+      standaloneTicket: [],
+      settings: {
+        tipType: 'none',
+        tipValue: 0,
+        roundMode: 'none',
+        bizumPhone: '',
+        summaryFormat: 'whatsapp',
+        fontSize: 'large',
+        theme: 'default'
+      }
+    };
+
+    let ui = {
+      currentTab: 'ticket',
+      groupsSubtab: 'groups',
+      editingGroupId: null,
+      editingEventId: null,
+      newMemberSymbol: '♀️',
+      newGuestSymbol: '♀️',
+      activeSelection: null,
+      selectedImageBase64: null,
+      selectedImageDataUrl: null,
+      selectedImageMime: 'image/jpeg',
+      apiKey: '',
+      detectedModels: [],
+      selectedModel: ''
+    };
+
+    /* ======================== CAPA INDEXEDDB ======================== */
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        if (idbInstance) return resolve(idbInstance);
+        if (!('indexedDB' in window)) return reject(new Error('IndexedDB no disponible'));
+        const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = (e) => {
+          idbInstance = e.target.result;
+          resolve(idbInstance);
+        };
+        req.onerror = () => reject(req.error || new Error('Error abriendo IndexedDB'));
+      });
+    }
+
+    async function idbGet(key) {
+      try {
+        const db = await openIDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const store = tx.objectStore(IDB_STORE);
+          const req = store.get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      } catch {
+        return undefined;
+      }
+    }
+
+    async function idbSet(key, value) {
+      try {
+        const db = await openIDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          const store = tx.objectStore(IDB_STORE);
+          const req = store.put(value, key);
+          tx.oncomplete = () => resolve();
+          tx.onabort = () => reject(tx.error);
+          req.onerror = () => reject(req.error);
+        });
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    async function idbClearAll() {
+      try {
+        const db = await openIDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          const store = tx.objectStore(IDB_STORE);
+          const req = store.clear();
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      } catch {
+        // ignorar
+      }
+    }
+
+    /* ======================== UTILIDADES ======================== */
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatEUR(val) {
+      const n = Number(val) || 0;
+      return n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatDateES(iso) {
+      if (!iso) return '';
+      const parts = iso.split('-');
+      if (parts.length !== 3) return iso;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function openModal(title, bodyHtml, footHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-foot').innerHTML = footHtml || '';
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    /* ======================== ACCESIBILIDAD: FUENTE Y TEMA ======================== */
+    function applyVisualPreferences() {
+      const sizeKey = app.settings.fontSize || 'large';
+      const scale = FONT_SCALES[sizeKey] || 1.15;
+      document.documentElement.style.setProperty('--font-scale', String(scale));
+
+      const theme = app.settings.theme || 'default';
+      document.documentElement.setAttribute('data-theme', theme);
+    }
+
+    function setFontSize(sizeKey) {
+      app.settings.fontSize = sizeKey;
+      applyVisualPreferences();
+      saveApp();
+      openConfigModal();
+    }
+
+    function setTheme(themeKey) {
+      app.settings.theme = themeKey;
+      applyVisualPreferences();
+      saveApp();
+      openConfigModal();
+    }
+
+    /* ======================== MODAL CONFIGURACIÓN UNIFICADO ======================== */
+    function openConfigModal() {
+      const f = app.settings.fontSize || 'large';
+      const t = app.settings.theme || 'default';
+      const hasKey = !!(ui.apiKey && ui.apiKey.trim().length > 5);
+      const modelLabel = ui.selectedModel || ui.detectedModels[0] || 'Automático';
+
+      openModal(
+        '⚙️ Configuración',
+        `<div style="display:grid;gap:0.9rem;">
+          <div>
+            <label class="field-label">Tamaño de letra</label>
+            <div class="option-grid">
+              <button type="button" class="option-pill ${f === 'normal' ? 'active' : ''}" onclick="setFontSize('normal')">Normal (100%)</button>
+              <button type="button" class="option-pill ${f === 'large' ? 'active' : ''}" onclick="setFontSize('large')">Grande (115%)</button>
+              <button type="button" class="option-pill ${f === 'xlarge' ? 'active' : ''}" onclick="setFontSize('xlarge')">Muy grande (130%)</button>
+              <button type="button" class="option-pill ${f === 'xxlarge' ? 'active' : ''}" onclick="setFontSize('xxlarge')">Extra (145%)</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label">Gama de colores</label>
+            <div class="option-grid">
+              <button type="button" class="option-pill ${t === 'default' ? 'active' : ''}" onclick="setTheme('default')">🌿 Claro estándar</button>
+              <button type="button" class="option-pill ${t === 'sepia' ? 'active' : ''}" onclick="setTheme('sepia')">📜 Sepia lectura</button>
+              <button type="button" class="option-pill ${t === 'contrast' ? 'active' : ''}" onclick="setTheme('contrast')">⬛ Alto contraste</button>
+              <button type="button" class="option-pill ${t === 'dark' ? 'active' : ''}" onclick="setTheme('dark')">🌙 Oscuro suave</button>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border);padding-top:0.75rem;">
+            <label class="field-label">API Key de Gemini (guardada en IDB)</label>
+            <div style="display:flex;gap:0.4rem;margin-bottom:0.45rem;">
+              <input id="cfg-api-key" type="password" class="input" value="${escapeHtml(ui.apiKey)}" placeholder="Pega tu clave (AIza... o AQ...)" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveApiKeyFromConfig()">Guardar</button>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;flex-wrap:wrap;font-size:0.78rem;">
+              <span class="badge ${hasKey ? 'badge-emerald' : 'badge-slate'}">${hasKey ? 'Clave guardada' : 'Sin clave'} · ${escapeHtml(modelLabel)}</span>
+              <div style="display:flex;gap:0.35rem;">
+                <button type="button" class="btn btn-dark btn-xs" onclick="openApiHelp()">¿Cómo consigo una clave?</button>
+                ${hasKey ? `<button type="button" class="btn btn-danger btn-xs" onclick="removeApiKeyFromConfig()">Quitar clave</button>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border);padding-top:0.75rem;font-size:0.8rem;color:var(--text-muted);">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:0.5rem;">
+              <button type="button" class="btn btn-dark btn-sm" onclick="openShareModal()">📤 Compartir o guardar copia</button>
+              <label class="btn btn-light btn-sm">📥 Cargar archivo<input type="file" class="hidden" onchange="importFile(this)"></label>
+            </div>
+            <div><strong>Versión:</strong> ${APP_VERSION} · ${APP_AUTHOR} (${APP_DATE})</div>
+            <div><strong>Almacenamiento:</strong> IndexedDB (${app.groups.length} grupos, ${app.events.length} eventos)</div>
+          </div>
+        </div>`,
+        `
+          <button type="button" class="btn btn-danger btn-sm" onclick="confirmClearAllMemory()">Eliminar todos los datos</button>
+          <button type="button" class="btn btn-dark btn-sm" onclick="closeModal()">Cerrar</button>
+        `
+      );
+    }
+
+    async function saveApiKeyFromConfig() {
+      const val = (document.getElementById('cfg-api-key').value || '').trim();
+      ui.apiKey = val;
+      await idbSet('geminiApiKey', val);
+      showToast(val ? 'API Key guardada en IDB' : 'API Key vacía');
+      if (val) await detectGeminiModels(false);
+      openConfigModal();
+    }
+
+    async function removeApiKeyFromConfig() {
+      ui.apiKey = '';
+      ui.detectedModels = [];
+      ui.selectedModel = '';
+      await idbSet('geminiApiKey', '');
+      await idbSet('geminiModels', []);
+      await idbSet('selectedModel', '');
+      showToast('API Key eliminada');
+      openConfigModal();
+    }
+
+    function openHelpModal() {
+      openModal(
+        'Cómo usar CuentaJusta',
+        `<div style="display:grid;gap:0.55rem;font-size:0.86rem;line-height:1.45;">
+          <p><strong>1. Ticket:</strong> Haz una foto para escanearlo con <strong>IA (Gemini)</strong> o pulsa <strong>OCR sin IA</strong> si no tienes clave o conexión.</p>
+          <p><strong>2. Repartir (doble sentido):</strong> Toca un producto y luego personas, <em>o toca una persona y luego los productos</em> que tomó.</p>
+          <p><strong>3. Resumen:</strong> Copia el reparto general o el desglose individual compacto para WhatsApp o Correo.</p>
+          <p><strong>4. Grupos y Eventos:</strong> En <strong>Grupos</strong> puedes pegar un listado sin refinar para añadir personas en lote.</p>
+        </div>`,
+        `<button type="button" class="btn btn-dark btn-sm" onclick="closeModal()">Entendido</button>`
+      );
+    }
+
+    function confirmClearAllMemory() {
+      openModal(
+        '¿Eliminar todos los datos?',
+        `<p style="color:var(--red-600);font-weight:700;margin-bottom:0.5rem;">Se borrarán TODOS los grupos, eventos, tickets, ajustes y la API Key guardada en el móvil.</p>
+         <p style="font-size:0.85rem;color:var(--text-muted);">Esta acción no se puede deshacer.</p>`,
+        `
+          <button type="button" class="btn btn-light btn-sm" onclick="openConfigModal()">Cancelar</button>
+          <button type="button" class="btn btn-danger-solid btn-sm" onclick="clearAllMemory()">Sí, borrar todo</button>
+        `
+      );
+    }
+
+    async function clearAllMemory() {
+      await idbClearAll();
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+      localStorage.removeItem(LEGACY_API_KEY_STORAGE);
+      localStorage.removeItem(LEGACY_MODELS_CACHE_KEY);
+      localStorage.removeItem(LEGACY_SELECTED_MODEL_KEY);
+
+      app = {
+        groups: [],
+        events: [],
+        activeEventId: null,
+        standaloneTicket: [],
+        settings: {
+          tipType: 'none',
+          tipValue: 0,
+          roundMode: 'none',
+          bizumPhone: '',
+          summaryFormat: 'whatsapp',
+          fontSize: 'large',
+          theme: 'default'
+        }
+      };
+      ui.editingGroupId = null;
+      ui.editingEventId = null;
+      ui.activeSelection = null;
+      ui.apiKey = '';
+      ui.detectedModels = [];
+      ui.selectedModel = '';
+
+      applyVisualPreferences();
+      closeModal();
+      switchTab('ticket');
+      showToast('Todos los datos han sido eliminados');
+    }
+
+    /* ======================== PERSISTENCIA (IDB + MIGRACIÓN) ======================== */
+    async function loadApp() {
+      let storedState = await idbGet('appState');
+      let storedKey = await idbGet('geminiApiKey');
+      let storedModels = await idbGet('geminiModels');
+      let storedSelectedModel = await idbGet('selectedModel');
+
+      // Si la copia espejo es más reciente que IndexedDB, se usa esa
+      try {
+        const m = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY));
+        if (storedState && m && (m.savedAt || 0) > (storedState.savedAt || 0)) storedState = m;
+      } catch { /* ignorar */ }
+      navigator.storage?.persist?.();
+
+      // Migración automática desde localStorage si IDB está vacío
+      if (!storedState) {
+        try {
+          const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+          if (legacyRaw) {
+            storedState = JSON.parse(legacyRaw);
+            await idbSet('appState', storedState);
+          }
+        } catch { /* ignorar */ }
+      }
+      if (!storedKey) {
+        const legacyKey = localStorage.getItem(LEGACY_API_KEY_STORAGE);
+        if (legacyKey) {
+          storedKey = legacyKey;
+          await idbSet('geminiApiKey', legacyKey);
+        }
+      }
+      if (!storedModels) {
+        try {
+          const legacyM = localStorage.getItem(LEGACY_MODELS_CACHE_KEY);
+          if (legacyM) {
+            storedModels = JSON.parse(legacyM);
+            await idbSet('geminiModels', storedModels);
+          }
+        } catch { /* ignorar */ }
+      }
+      if (!storedSelectedModel) {
+        const legacySM = localStorage.getItem(LEGACY_SELECTED_MODEL_KEY);
+        if (legacySM) {
+          storedSelectedModel = legacySM;
+          await idbSet('selectedModel', legacySM);
+        }
+      }
+
+      if (storedState) {
+        app.groups = Array.isArray(storedState.groups) ? storedState.groups : [];
+        app.events = Array.isArray(storedState.events) ? storedState.events : [];
+        app.activeEventId = storedState.activeEventId || null;
+        app.standaloneTicket = Array.isArray(storedState.standaloneTicket) ? storedState.standaloneTicket : [];
+        if (storedState.settings) app.settings = { ...app.settings, ...storedState.settings };
+      }
+
+      ui.apiKey = storedKey || '';
+      ui.detectedModels = Array.isArray(storedModels) ? storedModels : [];
+      ui.selectedModel = storedSelectedModel || '';
+
+      if (app.activeEventId && !app.events.some(e => e.id === app.activeEventId)) {
+        app.activeEventId = app.events[0]?.id || null;
+      }
+
+      ui.editingGroupId = app.groups[0]?.id || null;
+      ui.editingEventId = app.activeEventId || app.events[0]?.id || null;
+
+      applyVisualPreferences();
+
+      document.getElementById('tip-type').value = app.settings.tipType || 'none';
+      document.getElementById('tip-value').value = app.settings.tipValue || 0;
+      document.getElementById('round-mode').value = app.settings.roundMode || 'none';
+      document.getElementById('bizum-phone').value = app.settings.bizumPhone || '';
+      setSummaryFormat(app.settings.summaryFormat || 'whatsapp', true);
+    }
+
+    function saveApp() {
+      app.savedAt = Date.now();
+      try { localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(app)); } catch { /* sin espacio o bloqueado */ }
+      return idbSet('appState', app).then(ok => {
+        if (!ok && !localStorage.getItem(LEGACY_STORAGE_KEY)) showToast('⚠️ No se puede guardar en este navegador');
+      });
+    }
+
+    function saveSettings() {
+      app.settings.tipType = document.getElementById('tip-type').value;
+      app.settings.tipValue = Math.max(0, parseFloat(document.getElementById('tip-value').value) || 0);
+      app.settings.roundMode = document.getElementById('round-mode').value;
+      app.settings.bizumPhone = document.getElementById('bizum-phone').value.trim();
+      saveApp();
+    }
+
+    /* ======================== HELPERS DE EVENTO / TICKET ======================== */
+    function getActiveEvent() {
+      if (!app.activeEventId) return null;
+      return app.events.find(e => e.id === app.activeEventId) || null;
+    }
+
+    function getTicketLines() {
+      const ev = getActiveEvent();
+      return ev ? ev.ticketLines : app.standaloneTicket;
+    }
+
+    const imgKey = () => 'ticketImg:' + (app.activeEventId || 'solo');
+    const snapLines = () => JSON.stringify(getTicketLines().map(l => [l.id, l.allocations]));
+    const histKey = () => (app.activeEventId || '') + getTicketLines().map(l => l.id).join();
+
+    function moveTicketImage(ev) {
+      if (!ev.ticketLines.length) return;
+      idbGet('ticketImg:solo').then(v => { if (v) { idbSet('ticketImg:' + ev.id, v); idbSet('ticketImg:solo', ''); } });
+    }
+
+    async function showTicketPhoto() {
+      const img = await idbGet(imgKey());
+      if (!img) { showToast('Este ticket no tiene foto guardada'); return; }
+      openModal('Foto del ticket', `<p style="font-size:0.8rem;">Toca la foto para ampliar o reducir.</p><div style="overflow:auto;max-height:55vh;"><img id="tk-photo" src="${img}" style="width:100%;" onclick="this.style.width = this.style.width === '100%' ? '250%' : '100%'"></div>`,
+        '<button type="button" class="btn btn-dark btn-sm" onclick="closeModal()">Cerrar</button>');
+    }
+
+    function undoAssign() {
+      if (!ui.hist || ui.hist.length < 2) { showToast('No hay nada que deshacer'); return; }
+      ui.hist.pop();
+      const prev = JSON.parse(ui.hist[ui.hist.length - 1]), lines = getTicketLines();
+      lines.forEach(l => { const a = prev.find(x => x[0] === l.id); if (a) l.allocations = a[1]; });
+      ui.activeSelection = null;
+      saveApp(); renderAssignTab(); updateHeaderStats();
+      showToast('Último reparto deshecho');
+    }
+
+    function duplicateEvent() {
+      const src = getEditingEvent();
+      if (!src) return;
+      const ev = { ...JSON.parse(JSON.stringify(src)), id: uid('ev'), name: src.name + ' (copia)', date: todayISO(), ticketLines: [], fixedAssignments: {} };
+      delete ev.paid;
+      app.events.unshift(ev);
+      app.activeEventId = ev.id; ui.editingEventId = ev.id;
+      saveApp(); renderGroupsTab(); updateHeaderStats();
+      showToast('Evento duplicado, sin ticket');
+    }
+
+    function setTicketLines(lines) {
+      const ev = getActiveEvent();
+      if (ev) ev.ticketLines = lines;
+      else app.standaloneTicket = lines;
+      if (ui.histKey === histKey()) { const n = snapLines(); if (ui.hist[ui.hist.length - 1] !== n) ui.hist.push(n); ui.hist = ui.hist.slice(-50); }
+      saveApp();
+    }
+
+    function getParticipants() {
+      const ev = getActiveEvent();
+      return ev ? ev.attendees : [];
+    }
+
+    function getEditingGroup() {
+      return app.groups.find(g => g.id === ui.editingGroupId) || null;
+    }
+
+    function getEditingEvent() {
+      return app.events.find(e => e.id === ui.editingEventId) || null;
+    }
+
+    function ensureActiveEventForAssignment() {
+      if (getActiveEvent()) return getActiveEvent();
+      const ev = {
+        id: uid('ev'),
+        name: 'Evento actual',
+        date: todayISO(),
+        time: '',
+        location: '',
+        notes: '',
+        fixedRates: [],
+        attendees: [],
+        ticketLines: [...app.standaloneTicket],
+        fixedAssignments: {}
+      };
+      app.standaloneTicket = [];
+      moveTicketImage(ev); app.events.unshift(ev);
+      app.activeEventId = ev.id;
+      ui.editingEventId = ev.id;
+      saveApp();
+      return ev;
+    }
+
+    /* ======================== CÁLCULOS Y CABECERA ======================== */
+    function computeTotals() {
+      const ev = getActiveEvent();
+      const lines = getTicketLines();
+      const attendees = getParticipants();
+
+      let ticketTotal = 0;
+      let ticketPaid = 0;
+      let fixedTotal = 0;
+      const perPerson = {};
+
+      attendees.forEach(a => {
+        perPerson[a.id] = { id: a.id, name: a.name, symbol: a.symbol || '', note: a.note || '', total: 0, items: [] };
+      });
+
+      lines.forEach(line => {
+        const lineSum = line.cantidad * line.precio_unitario;
+        ticketTotal += lineSum;
+        (line.allocations || []).forEach(allocPeopleIds => {
+          if (!allocPeopleIds || !allocPeopleIds.length) return;
+          ticketPaid += line.precio_unitario;
+          const share = line.precio_unitario / allocPeopleIds.length;
+          allocPeopleIds.forEach(pid => {
+            if (!perPerson[pid]) return;
+            perPerson[pid].total += share;
+            perPerson[pid].items.push({
+              label: allocPeopleIds.length > 1 ? `${line.nombre} (comp. ${allocPeopleIds.length})` : line.nombre,
+              amount: share
+            });
+          });
+        });
+      });
+
+      if (ev && ev.fixedRates && ev.fixedRates.length) {
+        const rateMap = {};
+        ev.fixedRates.forEach(r => rateMap[r.id] = r);
+        Object.entries(ev.fixedAssignments || {}).forEach(([pid, rateId]) => {
+          const rate = rateMap[rateId];
+          if (!rate || !perPerson[pid]) return;
+          fixedTotal += rate.price;
+          perPerson[pid].total += rate.price;
+          perPerson[pid].items.push({ label: `Cuota: ${rate.label}`, amount: rate.price });
+        });
+      }
+
+      const people = Object.values(perPerson);
+      const exact = people.map(p => p.total * 100);
+      const cents = exact.map(v => Math.floor(v + 1e-6));
+      let left = Math.round(exact.reduce((a, b) => a + b, 0)) - cents.reduce((a, b) => a + b, 0);
+      exact.map((v, i) => [v - cents[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { cents[i]++; left--; } });
+      people.forEach((p, i) => p.total = cents[i] / 100);
+      const totalDisplay = ticketTotal + fixedTotal;
+      const paidDisplay = ticketPaid + fixedTotal;
+      const pending = Math.max(0, Math.round((ticketTotal - ticketPaid) * 100) / 100);
+      return { ticketTotal, ticketPaid, fixedTotal, totalDisplay, paidDisplay, pending, perPerson };
+    }
+
+    function updateHeaderStats() {
+      const ev = getActiveEvent();
+      const { ticketTotal, totalDisplay, paidDisplay, pending } = computeTotals();
+
+      const ctx = document.getElementById('header-context');
+      ctx.textContent = ev ? `${ev.name}${ev.date ? ' · ' + formatDateES(ev.date) : ''}` : 'Sin evento vinculado';
+
+      document.getElementById('stat-total-label').textContent = (ev && ev.fixedRates?.length && ticketTotal === 0) ? 'TOTAL EVENTO' : 'TOTAL TICKET';
+      document.getElementById('stat-total').textContent = formatEUR(totalDisplay);
+      document.getElementById('stat-paid').textContent = formatEUR(paidDisplay);
+
+      const box = document.getElementById('stat-pending-box');
+      const val = document.getElementById('stat-pending');
+      if (pending > 0.004) {
+        box.className = 'stat-box stat-pending-red';
+        val.textContent = formatEUR(pending);
+      } else {
+        box.className = 'stat-box stat-pending-green';
+        val.textContent = '0,00 €';
+      }
+
+      const pct = totalDisplay > 0 ? Math.min(100, (paidDisplay / totalDisplay) * 100) : 0;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+    }
+
+    /* ======================== NAVEGACIÓN ======================== */
+    function switchTab(tab) {
+      ui.currentTab = tab;
+      ['ticket', 'assign', 'summary', 'groups'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
+      });
+      if (tab === 'ticket') renderTicketTab();
+      if (tab === 'assign') renderAssignTab();
+      if (tab === 'summary') renderSummary();
+      if (tab === 'groups') renderGroupsTab();
+      updateHeaderStats();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    /* ======================== GEMINI + FALLBACK OCR LOCAL ======================== */
+    function sortModelsByPriority(modelNames) {
+      const rank = (name) => {
+        const n = name.toLowerCase();
+        if (n === 'gemini-2.5-flash-lite') return 0;
+        if (n.includes('flash-lite')) return 1;
+        if (n === 'gemini-2.5-flash') return 2;
+        if (n.includes('flash')) return 3;
+        return 4;
+      };
+      return [...modelNames].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+    }
+
+    async function detectGeminiModels(showFeedback = true) {
+      const apiKey = (ui.apiKey || '').trim();
+      if (!apiKey) {
+        if (showFeedback) showToast('Configura primero tu API Key en ⚙️ Configuración');
+        return [];
+      }
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data?.error?.message || `Error HTTP ${res.status}`);
+        const excluded = ['tts', 'audio', 'embedding', 'live', 'imagen', 'veo', 'nano-banana', 'image', 'robotics', 'computer-use', 'deep-research'];
+        const compatible = (data.models || [])
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+          .map(m => String(m.name || '').replace(/^models\//, ''))
+          .filter(name => name && !excluded.some(bad => name.toLowerCase().includes(bad)));
+        if (!compatible.length) throw new Error('No se encontraron modelos compatibles.');
+        const sorted = sortModelsByPriority(compatible);
+        ui.detectedModels = sorted;
+        await idbSet('geminiModels', sorted);
+        if (showFeedback) showToast(`Modelo listo: ${sorted[0]}`);
+        return sorted;
+      } catch (e) {
+        if (showFeedback) showToast(`Error API Key: ${e.message}`);
+        return [];
+      }
+    }
+
+    function compressImageFile(file, maxDim = 1600, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('No se pudo leer la imagen.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Imagen no válida.'));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width >= height) { height = Math.round((height * maxDim) / width); width = maxDim; }
+              else { width = Math.round((width * maxDim) / height); height = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve({ dataUrl, base64: dataUrl.split(',')[1] || '', mimeType: 'image/jpeg' });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleImageSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      document.getElementById('selected-file-name').textContent = `Optimizando ${file.name}...`;
+      try {
+        const compressed = await compressImageFile(file, 2400, 0.9);
+        ui.selectedImageMime = compressed.mimeType;
+        ui.selectedImageBase64 = compressed.base64;
+        ui.selectedImageDataUrl = compressed.dataUrl;
+        idbSet(imgKey(), compressed.dataUrl);
+        document.getElementById('image-preview').src = compressed.dataUrl;
+        document.getElementById('image-preview-wrap').classList.remove('hidden');
+        document.getElementById('selected-file-name').textContent = file.name;
+      } catch (e) {
+        showToast(e.message || 'No se pudo procesar la foto');
+        document.getElementById('selected-file-name').textContent = 'JPG, PNG o WebP desde tu móvil';
+      }
+    }
+
+    function clearSelectedImage() {
+      ui.selectedImageBase64 = null;
+      ui.selectedImageDataUrl = null;
+      document.getElementById('ticket-file-input').value = '';
+      document.getElementById('image-preview-wrap').classList.add('hidden');
+      document.getElementById('selected-file-name').textContent = 'JPG, PNG o WebP desde tu móvil';
+    }
+
+    async function callGeminiScanWithModel(apiKey, model, prompt) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }, { inlineData: { mimeType: ui.selectedImageMime, data: ui.selectedImageBase64 } }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) { const err = new Error(data?.error?.message || `Error HTTP ${res.status}`); err.status = res.status; throw err; }
+      const rawText = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+      const cleaned = rawText.replace(/```json|```/gi, '').trim();
+      const objMatch = cleaned.match(/\{[\s\S]*\}/);
+      const arrMatch = cleaned.match(/\[[\s\S]*\]/);
+      const parsed = JSON.parse(objMatch ? objMatch[0] : (arrMatch ? arrMatch[0] : cleaned));
+      const items = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.items) ? parsed.items : []);
+      const declaredTotal = (!Array.isArray(parsed) && typeof parsed.total === 'number') ? parsed.total : null;
+      if (!items.length) throw new Error('No se detectaron líneas válidas.');
+      return { items, declaredTotal };
+    }
+
+    async function analyzeTicketWithAI() {
+      if (!ui.selectedImageBase64) { showToast('Sube primero una imagen del ticket'); return; }
+      const apiKey = (ui.apiKey || '').trim();
+      if (!apiKey) {
+        showToast('Sin API Key: usando OCR sin IA...');
+        await analyzeTicketWithLocalOCR();
+        return;
+      }
+
+      const btn = document.getElementById('btn-analyze-ai');
+      const prev = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = 'Analizando con Gemini...';
+
+      try {
+        let candidates = ui.selectedModel
+          ? [ui.selectedModel, ...ui.detectedModels.filter(m => m !== ui.selectedModel)]
+          : (ui.detectedModels.length ? [...ui.detectedModels] : await detectGeminiModels(false));
+        if (!candidates.length) candidates = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+
+        const prompt = `Analiza esta foto de un ticket de restaurante en España y devuelve ÚNICAMENTE JSON válido. Incluye solo lo consumido (no IVA, subtotales ni pagos), expande abreviaturas y comprueba que cantidad × precio_unitario sume el total:
+{"total": 0.00, "items": [{"nombre":"Producto","cantidad":1,"precio_unitario":2.50}]}`;
+
+        let result = null;
+        let usedModel = '';
+        for (const model of candidates) {
+          try {
+            result = await callGeminiScanWithModel(apiKey, model, prompt);
+            usedModel = model;
+            break;
+          } catch (err) {
+            const retryable = err.status === 404 || err.status === 400 || /not found|not available/i.test(err.message || '');
+            if (!retryable) throw err;
+          }
+        }
+        if (!result) throw new Error('Ningún modelo Gemini respondió.');
+
+        openReviewModal({
+          declared: result.declaredTotal,
+          items: result.items.map(it => ({
+            nombre: String(it.nombre || 'Artículo').trim(),
+            cantidad: Math.max(1, parseInt(it.cantidad, 10) || 1),
+            precio_unitario: Math.max(0, Math.round((parseFloat(it.precio_unitario) || 0) * 100) / 100)
+          }))
+        });
+      } catch (e) {
+        showToast('Gemini no disponible; probando OCR sin IA...');
+        await analyzeTicketWithLocalOCR();
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = prev;
+      }
+    }
+
+    function loadTesseractScript() {
+      return new Promise((resolve, reject) => {
+        if (window.Tesseract) return resolve(window.Tesseract);
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+        s.onload = () => resolve(window.Tesseract);
+        s.onerror = () => reject(new Error('No se pudo cargar el motor OCR local.'));
+        document.head.appendChild(s);
+      });
+    }
+
+    /* ======================== OCR INTELIGENTE ======================== */
+    const OCR_WORDS = 'cerveza caña doble tercio clara agua refresco coca cola zero vino tinto blanco rosado sangría copa botella jarra café cortado leche infusión chupito pan tomate patatas bravas croquetas ensalada calamares jamón queso tabla nachos pulpo gambas mejillones pizza margarita hamburguesa pollo ternera solomillo entrecot paella arroz pasta bacalao salmón atún postre tarta helado flan menú ración tapa'.split(' ');
+
+    function editDist(a, b) {
+      let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+      for (let i = 1; i <= a.length; i++) {
+        const cur = [i];
+        for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        prev = cur;
+      }
+      return prev[b.length];
+    }
+
+    function fixName(name) {
+      const t = name.toLowerCase().split(/\s+/).map(w => {
+        if (w.length < 5 || OCR_WORDS.includes(w)) return w;
+        const w2 = w.replace(/0/g, 'o').replace(/1/g, 'l');
+        return OCR_WORDS.find(d => d[0] === w2[0] && editDist(w2, d) <= 1 && !w2.startsWith(d)) || w2;
+      }).join(' ');
+      return t.charAt(0).toUpperCase() + t.slice(1);
+    }
+
+    function itemCategory(name) {
+      const n = name.toLowerCase();
+      if (/brava|croqueta|nacho|\bpan\b|ensalada|tapa|raci[oó]n|calamar|jam[oó]n|tabla|entrante|botella|jarra/.test(n)) return { icon: '🍽️', shared: true };
+      if (/cerveza|cañ|doble|tercio|clara|agua|refresco|cola|vino|copa|caf[eé]|cortado|infusi|chupito|sangr|t[oó]nica|zumo/.test(n)) return { icon: '🥤' };
+      if (/postre|tarta|helado|flan|brownie|coulant/.test(n)) return { icon: '🍰' };
+      return { icon: '🍴' };
+    }
+
+    function parseReceipt(rawText) {
+      const items = [], discounts = [];
+      let declared = null, pending = '';
+      const cents = v => Math.round(v * 100) / 100;
+      for (const raw of String(rawText).split(/\r?\n/)) {
+        let line = raw.replace(/€|\bEUR\b|\|/gi, ' ')
+          .replace(/(?<![a-záéíóúñ])[\dOolI]+\s?[.,]\s?[\dOo]{2}(?![a-z\d])/gi, m => m.replace(/[Oo]/g, '0').replace(/[lI]/g, '1').replace(/\s/g, ''))
+          .trim();
+        if (/\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}/.test(line)) { pending = ''; continue; }
+        const found = line.match(/-?\d{1,4}[.,]\d{2}(?![\d%])/g) || [];
+        const nums = found.map(n => parseFloat(n.replace(',', '.')));
+        if (/subtotal|base imp|\biva\b|cuota|tarjeta|efectivo|cambio|entregado|gracias|\bcif\b|\bnif\b|factura|tel[eé]f|\btlf\b|visa|mastercard|camarero|comensales|\bmesa\b/i.test(line)) { pending = ''; continue; }
+        if (/^\W*(importe\s+)?total\b/i.test(line)) {
+          if (nums.length && items.length) { declared = nums[nums.length - 1]; break; }
+          continue;
+        }
+        found.forEach(n => line = line.replace(n, ' '));
+        line = line.replace(/\s+[A-D]\s*$/, '').trim();
+        let qty = 0;
+        const q = line.match(/^(\d{1,2})\s*(?:[xX×*]|uds?\.?)?(?:\s+|$)/);
+        if (q) { qty = +q[1]; line = line.slice(q[0].length); }
+        const name = line.replace(/\s[xX×*@]\s*$/, '').replace(/^[^a-z0-9áéíóúñ]+|[^a-z0-9áéíóúñ)]+$/gi, '').trim();
+        const hasName = (name.match(/[a-záéíóúñ]/gi) || []).length >= 3;
+        if (!nums.length) { pending = hasName ? name : ''; continue; }
+        const total = nums[nums.length - 1];
+        const finalName = hasName ? name : pending;
+        pending = '';
+        if (total < 0 || /\bdto\b|descuento|invitaci/i.test(finalName)) { discounts.push(Math.abs(total)); continue; }
+        if (!finalName || total <= 0) continue;
+        const unit = nums.length > 1 ? nums[nums.length - 2] : null;
+        const ratio = unit > 0 ? total / unit : 0;
+        if (!qty) qty = ratio >= 1 && ratio <= 30 && Math.abs(ratio - Math.round(ratio)) < 0.01 ? Math.round(ratio) : 1;
+        let doubt = unit !== null && Math.abs(unit * qty - total) > 0.02;
+        let nombre = fixName(finalName.replace(/^1 2 /, '1/2 ').replace(/^.*?\.{3,}\s*/, '')), price = cents(total / qty);
+        if (Math.abs(price * qty - total) > 0.001) { nombre += ` (${qty} uds)`; qty = 1; price = total; doubt = true; }
+        items.push({ nombre, cantidad: qty, precio_unitario: price, doubt });
+      }
+      return { items, declared, discounts };
+    }
+
+    function openReviewModal(res) {
+      const old = getTicketLines().length;
+      ui.review = res;
+      const rows = res.items.map(it => `<div class="rv-row" style="display:flex;gap:4px;margin-bottom:4px;">
+          <input class="input rv-qty" type="number" min="0" aria-label="Cantidad" style="width:3.2rem;padding:0.3rem;" value="${it.cantidad}" oninput="updateReviewSum()">
+          <input class="input rv-name" aria-label="Producto" style="flex:1;min-width:0;padding:0.3rem;" value="${it.doubt ? '⚠️ ' : ''}${escapeHtml(it.nombre)}">
+          <input class="input rv-total" type="number" step="0.01" aria-label="Importe" style="width:4.8rem;padding:0.3rem;" value="${(it.cantidad * it.precio_unitario).toFixed(2)}" oninput="updateReviewSum()"></div>`).join('');
+      const disc = (res.discounts || []).reduce((a, b) => a + b, 0);
+      openModal('Revisa el ticket',
+        `<p id="rv-sum" style="font-weight:800;"></p><p style="font-size:0.8rem;">Cantidad, producto e importe. Pon cantidad 0 para quitar una línea.</p>${disc ? `<p>⚠️ Descuento de ${formatEUR(disc)}: ajusta los importes.</p>` : ''}${rows}
+         ${old ? `<label><input type="checkbox" id="rv-keep"> Conservar las ${old} líneas anteriores</label>` : ''}`,
+        `<button type="button" class="btn btn-light btn-sm" onclick="closeModal()">Cancelar</button><button type="button" class="btn btn-primary btn-sm" onclick="confirmReview()">Añadir al ticket</button>`);
+      updateReviewSum();
+    }
+
+    function readReviewRows() {
+      return Array.from(document.querySelectorAll('.rv-row')).map(r => {
+        let cantidad = parseInt(r.querySelector('.rv-qty').value, 10) || 0;
+        const total = Math.max(0, Math.round((parseFloat(r.querySelector('.rv-total').value) || 0) * 100));
+        let nombre = r.querySelector('.rv-name').value.replace('⚠️', '').trim() || 'Artículo';
+        if (cantidad > 1 && total % cantidad) { nombre += ` (${cantidad} uds)`; cantidad = 1; }
+        return { nombre, cantidad, precio_unitario: cantidad ? total / cantidad / 100 : 0 };
+      }).filter(l => l.cantidad > 0);
+    }
+
+    function updateReviewSum() {
+      const sum = readReviewRows().reduce((a, l) => a + l.cantidad * l.precio_unitario, 0);
+      const d = ui.review.declared;
+      document.getElementById('rv-sum').textContent = `Suma: ${formatEUR(sum)}` + (d ? (Math.abs(sum - d) < 0.005 ? ' ✅ cuadra con el ticket' : ` ⚠️ el ticket dice ${formatEUR(d)}`) : ' (no se ha leído el total)');
+    }
+
+    function confirmReview() {
+      const added = readReviewRows().map(l => ({ ...l, id: uid('line'), allocations: [] }));
+      if (!added.length) { showToast('No hay líneas'); return; }
+      const keep = document.getElementById('rv-keep')?.checked;
+      ui.activeSelection = null;
+      setTicketLines(keep ? [...getTicketLines(), ...added] : added);
+      closeModal(); renderTicketTab(); updateHeaderStats();
+      showToast(`${added.length} líneas añadidas`);
+    }
+
+    function splitPending() {
+      const ids = getParticipants().map(p => p.id);
+      if (!ids.length) { showToast('Añade primero a las personas'); return; }
+      const lines = getTicketLines();
+      if (!lines.some(l => l.allocations.length < l.cantidad)) { showToast('No queda nada por repartir'); return; }
+      if (!confirm(`¿Repartir lo que falta a partes iguales entre ${ids.length} personas?`)) return;
+      lines.forEach(l => { while (l.allocations.length < l.cantidad) l.allocations.push([...ids]); });
+      ui.activeSelection = null;
+      setTicketLines(lines); renderAssignTab(); updateHeaderStats();
+    }
+
+    function preprocessImageForOCR(dataUrl, binarize) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Imagen no válida.'));
+        img.onload = () => {
+          const k = Math.min(2.5, Math.max(1, 1800 / img.width), 3200 / Math.max(img.width, img.height));
+          const w = Math.round(img.width * k), h = Math.round(img.height * k);
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const data = ctx.getImageData(0, 0, w, h), d = data.data;
+          const g = new Uint8Array(w * h);
+          for (let i = 0; i < g.length; i++) g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+          // Umbral adaptativo (imagen integral): tolera sombras y papel arrugado
+          const W = w + 1, sum = new Float64Array(W * (h + 1));
+          for (let y = 0; y < h; y++) for (let x = 0, row = 0; x < w; x++) { row += g[y * w + x]; sum[(y + 1) * W + x + 1] = sum[y * W + x + 1] + row; }
+          const r = Math.max(12, Math.round(w / 60));
+          for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            let v = g[y * w + x];
+            if (binarize) {
+              const x0 = Math.max(0, x - r), x1 = Math.min(w, x + r + 1), y0 = Math.max(0, y - r), y1 = Math.min(h, y + r + 1);
+              const mean = (sum[y1 * W + x1] - sum[y0 * W + x1] - sum[y1 * W + x0] + sum[y0 * W + x0]) / ((x1 - x0) * (y1 - y0));
+              v = v < mean * 0.86 ? 0 : 255;
+            }
+            d[y * w * 4 + x * 4] = d[y * w * 4 + x * 4 + 1] = d[y * w * 4 + x * 4 + 2] = v;
+          }
+          ctx.putImageData(data, 0, 0);
+          resolve(canvas.toDataURL('image/png'));
+        };
+        img.src = dataUrl;
+      });
+    }
+
+    async function analyzeTicketWithLocalOCR() {
+      if (!ui.selectedImageDataUrl) { showToast('Sube primero una imagen del ticket'); return; }
+      const btn = document.getElementById('btn-analyze-ocr');
+      const prev = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = 'Cargando OCR...';
+      let worker;
+      try {
+        const Tesseract = await loadTesseractScript();
+        worker = await Tesseract.createWorker('spa');
+        let best = null, text = '';
+        for (const [n, binarize, psm] of [[1, true, '4'], [2, false, '6']]) {
+          btn.textContent = `Leyendo ticket (${n}/2)...`;
+          await worker.setParameters({ tessedit_pageseg_mode: psm, preserve_interword_spaces: '1' });
+          const { data } = await worker.recognize(await preprocessImageForOCR(ui.selectedImageDataUrl, binarize));
+          const res = parseReceipt(data.text || '');
+          const sum = res.items.reduce((a, l) => a + l.cantidad * l.precio_unitario, 0);
+          res.ok = res.declared !== null && Math.abs(sum - res.declared) < 0.005;
+          res.score = (res.ok ? 1000 : 0) + res.items.length - res.items.filter(i => i.doubt).length / 2;
+          if (!best || res.score > best.score) { best = res; text = data.text; }
+          if (res.ok) break;
+        }
+        if (best.items.length) openReviewModal(best);
+        else openModal('No se han leído precios', `<p>Repite la foto con más luz y el ticket plano.</p><div class="text-preview">${escapeHtml(text || '(vacío)')}</div>`, `<button type="button" class="btn btn-dark btn-sm" onclick="closeModal()">Cerrar</button>`);
+      } catch (e) {
+        showToast(e.message || 'No se pudo ejecutar el OCR (¿hay conexión?)');
+      } finally {
+        if (worker) await worker.terminate();
+        btn.disabled = false;
+        btn.innerHTML = prev;
+      }
+    }
+
+    /* ======================== COPIA DE SEGURIDAD ======================== */
+    async function saveNow() {
+      await saveApp();
+      const b = document.getElementById('btn-save-now');
+      b.textContent = '✓ Guardado';
+      setTimeout(() => b.textContent = '💾 Guardar', 2000);
+      showToast('Guardado en este móvil ✓');
+    }
+
+    function openApiHelp() {
+      openModal('Cómo conseguir tu clave de Gemini',
+        `<ol style="padding-left:1.2rem;display:grid;gap:0.5rem;line-height:1.45;">
+          <li>Pulsa aquí: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener"><strong>aistudio.google.com/apikey</strong></a> (se abre en otra pestaña).</li>
+          <li>Entra con tu cuenta de Google.</li>
+          <li>Pulsa <strong>Crear clave de API</strong> (Create API key) y, si te lo pide, elige o crea un proyecto.</li>
+          <li>Copia la clave (empieza por <code>AIza</code>) con el botón de copiar.</li>
+          <li>Vuelve a CuentaJusta, pégala en el campo y pulsa <strong>Guardar</strong>.</li>
+        </ol>
+        <p style="font-size:0.8rem;margin-top:0.6rem;">La clave es personal: no la compartas. Se guarda solo en este móvil. Google ofrece un uso gratuito limitado; si no quieres clave, el botón <strong>OCR sin IA</strong> funciona sin ella.</p>`,
+        '<button type="button" class="btn btn-dark btn-sm" onclick="openConfigModal()">Volver</button>');
+    }
+
+    function openShareModal() {
+      const opt = (kind, id, label) => `<button type="button" class="btn btn-light btn-sm" style="width:100%;text-align:left;margin-bottom:4px;" onclick="exportData('${kind}','${id || ''}')">${label}</button>`;
+      openModal('Compartir o guardar copia',
+        `<p style="font-size:0.85rem;">Se crea un archivo que puedes enviar por WhatsApp. Quien lo reciba lo carga con <strong>Cargar archivo</strong>.</p>
+        ${opt('backup', '', '💾 Todo (copia completa)')}
+        ${app.groups.map(g => opt('group', g.id, '👥 Grupo: ' + escapeHtml(g.name))).join('')}
+        ${app.events.map(e => opt('event', e.id, '🍽️ Evento: ' + escapeHtml(e.name))).join('')}`,
+        '<button type="button" class="btn btn-dark btn-sm" onclick="openConfigModal()">Volver</button>');
+    }
+
+    async function exportData(kind, id) {
+      let data, label;
+      if (kind === 'group') { data = app.groups.find(g => g.id === id); label = data.name; }
+      else if (kind === 'event') { data = { ...app.events.find(e => e.id === id) }; delete data.paid; label = data.name; }
+      else { data = app; label = 'copia'; }
+      const name = `cuentajusta-${kind}-${label.replace(/[^\w-]+/g, '_')}-${todayISO()}.json`;
+      const file = new File([JSON.stringify({ app: 'CuentaJusta', type: kind, data })], name, { type: 'text/plain' });
+      if (navigator.canShare?.({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === 'AbortError') return; }
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(file); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    }
+
+    async function importFile(input) {
+      try {
+        let f = JSON.parse(await input.files[0].text());
+        if (f.groups && f.events) f = { type: 'backup', data: f };
+        const d = f.data, list = f.type === 'group' ? app.groups : f.type === 'event' ? app.events : null;
+        if (f.type === 'backup' && Array.isArray(d?.groups) && Array.isArray(d?.events)) {
+          if (!confirm('Se sustituirán TODOS los datos actuales por los del archivo. ¿Continuar?')) return;
+          app = { ...app, ...d, settings: { ...app.settings, ...d.settings } };
+        } else if (list && d?.id && d?.name) {
+          const k = list.findIndex(x => x.id === d.id);
+          if (k >= 0) { if (!confirm(`"${d.name}" ya existe. ¿Sustituirlo?`)) return; list[k] = d; } else list.push(d);
+          if (f.type === 'event') app.activeEventId = d.id;
+        } else throw new Error();
+        await saveApp();
+        location.reload();
+      } catch { showToast('Ese archivo no es de CuentaJusta'); }
+    }
+
+    function openLinkEventModal() {
+      const ev = getActiveEvent();
+      const optionsHtml = app.events.map(e => `
+        <option value="${e.id}" ${ev && ev.id === e.id ? 'selected' : ''}>${escapeHtml(e.name)}${e.date ? ` (${formatDateES(e.date)})` : ''}</option>
+      `).join('');
+
+      openModal(
+        'Vincular ticket a un EVENTO',
+        `<div style="display:grid;gap:0.6rem;">
+          ${app.events.length ? `<div><label class="field-label">Elegir evento existente</label><select id="modal-select-event" class="select"><option value="">-- Crear uno nuevo abajo --</option>${optionsHtml}</select></div>` : ''}
+          <div><label class="field-label">${app.events.length ? 'O crear nuevo evento' : 'Nombre del evento'}</label><input id="modal-new-ev-name" type="text" class="input" placeholder="Ej. Cena viernes..." /></div>
+          <div><label class="field-label">Fecha</label><input id="modal-new-ev-date" type="date" class="input" value="${todayISO()}" /></div>
+        </div>`,
+        `<button type="button" class="btn btn-light btn-sm" onclick="closeModal()">Cancelar</button><button type="button" class="btn btn-primary btn-sm" onclick="saveLinkEventModal()">Guardar</button>`
+      );
+    }
+
+    function saveLinkEventModal() {
+      const selEl = document.getElementById('modal-select-event');
+      const selectedId = selEl ? selEl.value : '';
+      const newName = document.getElementById('modal-new-ev-name').value.trim();
+      const newDate = document.getElementById('modal-new-ev-date').value || todayISO();
+
+      if (newName) {
+        const currentLines = [...getTicketLines()];
+        const ev = { id: uid('ev'), name: newName, date: newDate, time: '', location: '', notes: '', fixedRates: [], attendees: [], ticketLines: currentLines, fixedAssignments: {} };
+        app.standaloneTicket = [];
+        moveTicketImage(ev); app.events.unshift(ev);
+        app.activeEventId = ev.id;
+        ui.editingEventId = ev.id;
+        saveApp();
+        closeModal();
+        renderTicketTab();
+        updateHeaderStats();
+        showToast(`Ticket vinculado a "${newName}"`);
+        return;
+      }
+
+      if (selectedId) {
+        const target = app.events.find(e => e.id === selectedId);
+        if (target) {
+          if (!getActiveEvent() && app.standaloneTicket.length) {
+            target.ticketLines = [...target.ticketLines, ...app.standaloneTicket];
+            app.standaloneTicket = [];
+          }
+          app.activeEventId = target.id;
+          ui.editingEventId = target.id;
+          saveApp();
+          closeModal();
+          renderTicketTab();
+          updateHeaderStats();
+          showToast(`Evento activo: ${target.name}`);
+          return;
+        }
+      }
+      showToast('Elige un evento o escribe un nombre');
+    }
+
+    function addManualItem(event) {
+      event.preventDefault();
+      const nombre = document.getElementById('manual-name').value.trim();
+      const cantidad = Math.max(1, parseInt(document.getElementById('manual-qty').value, 10) || 1);
+      const priceInput = Math.max(0, parseFloat(document.getElementById('manual-price').value) || 0);
+      const mode = document.getElementById('manual-price-mode').value;
+      const precio_unitario = Math.round((mode === 'total' ? priceInput / cantidad : priceInput) * 100) / 100;
+      if (!nombre) return;
+      const lines = [...getTicketLines()];
+      lines.push({ id: uid('line'), nombre, cantidad, precio_unitario, allocations: [] });
+      setTicketLines(lines);
+      event.target.reset();
+      document.getElementById('manual-qty').value = 1;
+      renderTicketTab();
+      updateHeaderStats();
+      showToast(`Añadido: ${cantidad}× ${nombre}`);
+    }
+
+    function openEditLineModal(lineId) {
+      const line = getTicketLines().find(l => l.id === lineId);
+      if (!line) return;
+      openModal(
+        'Editar línea',
+        `<div style="display:grid;gap:0.5rem;">
+          <div><label class="field-label">Nombre</label><input id="edit-line-name" type="text" class="input" value="${escapeHtml(line.nombre)}" /></div>
+          <div class="grid-2">
+            <div><label class="field-label">Cantidad</label><input id="edit-line-qty" type="number" min="1" step="1" class="input" value="${line.cantidad}" /></div>
+            <div><label class="field-label">Precio unitario (€)</label><input id="edit-line-price" type="number" min="0" step="0.01" class="input" value="${line.precio_unitario}" /></div>
+          </div>
+        </div>`,
+        `<button type="button" class="btn btn-light btn-sm" onclick="closeModal()">Cancelar</button><button type="button" class="btn btn-primary btn-sm" onclick="saveEditedLine('${line.id}')">Guardar</button>`
+      );
+    }
+
+    function saveEditedLine(lineId) {
+      const lines = [...getTicketLines()];
+      const line = lines.find(l => l.id === lineId);
+      if (!line) return;
+      const nombre = document.getElementById('edit-line-name').value.trim();
+      const cantidad = Math.max(1, parseInt(document.getElementById('edit-line-qty').value, 10) || 1);
+      const precio_unitario = Math.max(0, Math.round((parseFloat(document.getElementById('edit-line-price').value) || 0) * 100) / 100);
+      if (!nombre) return;
+      line.nombre = nombre;
+      line.cantidad = cantidad;
+      line.precio_unitario = precio_unitario;
+      if (line.allocations.length > cantidad) line.allocations = line.allocations.slice(0, cantidad);
+      setTicketLines(lines);
+      closeModal();
+      renderTicketTab();
+      updateHeaderStats();
+      showToast('Línea actualizada');
+    }
+
+    function deleteLine(lineId) {
+      const lines = getTicketLines().filter(l => l.id !== lineId);
+      if (ui.activeSelection?.type === 'line' && ui.activeSelection.id === lineId) ui.activeSelection = null;
+      setTicketLines(lines);
+      renderTicketTab();
+      updateHeaderStats();
+    }
+
+    function confirmClearTicket() {
+      if (!getTicketLines().length) return;
+      openModal('¿Vaciar ticket?', '<p>Se eliminarán todas las líneas del ticket actual.</p>', `<button type="button" class="btn btn-light btn-sm" onclick="closeModal()">Cancelar</button><button type="button" class="btn btn-danger-solid btn-sm" onclick="clearTicket()">Sí, vaciar</button>`);
+    }
+
+    function clearTicket() {
+      setTicketLines([]);
+      ui.activeSelection = null;
+      closeModal();
+      renderTicketTab();
+      updateHeaderStats();
+      showToast('Ticket vaciado');
+    }
+
+    function renderTicketTab() {
+      const ev = getActiveEvent();
+      document.getElementById('ticket-fixed-notice').classList.toggle('hidden', !(ev && ev.fixedRates && ev.fixedRates.length));
+      const lines = getTicketLines();
+      const { ticketTotal } = computeTotals();
+      document.getElementById('ticket-lines-count').textContent = lines.length;
+      document.getElementById('ticket-subtotal-badge').textContent = formatEUR(ticketTotal);
+      const listEl = document.getElementById('ticket-lines-list');
+      if (!lines.length) {
+        listEl.innerHTML = `<div class="empty-state">No hay productos en el ticket todavía.</div>`;
+        return;
+      }
+      listEl.innerHTML = lines.map(l => `
+        <div class="item-row">
+          <div style="min-width:0;flex:1;">
+            <div style="display:flex;align-items:center;"><span class="qty-pill tabular">${l.cantidad}×</span><span style="font-weight:700;" class="truncate">${escapeHtml(l.nombre)}</span></div>
+            <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;" class="tabular">${formatEUR(l.precio_unitario)} / ud · Total: <strong>${formatEUR(l.cantidad * l.precio_unitario)}</strong></div>
+          </div>
+          <div style="display:flex;gap:5px;flex-shrink:0;">
+            <button type="button" class="btn btn-light btn-xs" onclick="openEditLineModal('${l.id}')">Editar</button>
+            <button type="button" class="btn btn-danger btn-xs" onclick="deleteLine('${l.id}')">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* ======================== PESTAÑA 2: REPARTIR ======================== */
+    function selectActiveEvent(evId) {
+      app.activeEventId = evId || null;
+      ui.activeSelection = null;
+      saveApp();
+      renderAssignTab();
+      updateHeaderStats();
+    }
+
+    function loadGroupIntoParticipants(groupId) {
+      const sel = document.getElementById('assign-group-loader');
+      if (!groupId) return;
+      const group = app.groups.find(g => g.id === groupId);
+      if (!group || !group.members.length) { sel.value = ''; showToast('Ese grupo no tiene personas todavía'); return; }
+      const ev = ensureActiveEventForAssignment();
+      let added = 0;
+      group.members.forEach(m => {
+        if (!ev.attendees.some(a => a.name.toLowerCase() === m.name.toLowerCase())) {
+          ev.attendees.push({ id: uid('att'), name: m.name, symbol: m.symbol || '', note: '' });
+          added++;
+        }
+      });
+      saveApp();
+      sel.value = '';
+      renderAssignTab();
+      updateHeaderStats();
+      showToast(added ? `Añadidas ${added} personas de "${group.name}"` : 'Todas ya estaban cargadas');
+    }
+
+    function openQuickAddParticipantModal() {
+      openModal(
+        'Añadir persona a esta quedada',
+        `<div style="display:grid;gap:0.5rem;">
+          <input id="quick-att-name" type="text" class="input" placeholder="Nombre..." />
+          <input id="quick-att-note" type="text" class="input" placeholder="Nota opcional (ej. 🥩, 🐟, +1)" />
+          <div><label class="field-label">Símbolo</label><select id="quick-att-symbol" class="select"><option value="♀️">♀️ Mujer</option><option value="♂️">♂️ Hombre</option><option value="">Ninguno</option></select></div>
+        </div>`,
+        `<button type="button" class="btn btn-light btn-sm" onclick="closeModal()">Cancelar</button><button type="button" class="btn btn-primary btn-sm" onclick="saveQuickParticipant()">Añadir</button>`
+      );
+    }
+
+    function saveQuickParticipant() {
+      const name = document.getElementById('quick-att-name').value.trim();
+      const note = document.getElementById('quick-att-note').value.trim();
+      const symbol = document.getElementById('quick-att-symbol').value;
+      if (!name) return;
+      const ev = ensureActiveEventForAssignment();
+      ev.attendees.push({ id: uid('att'), name, symbol, note });
+      saveApp();
+      closeModal();
+      renderAssignTab();
+      showToast(`${name} añadido/a`);
+    }
+
+    function removeParticipantFromActive(pid) {
+      const ev = getActiveEvent();
+      if (!ev) return;
+      ev.attendees = ev.attendees.filter(a => a.id !== pid);
+      if (ev.fixedAssignments) delete ev.fixedAssignments[pid];
+      if (ui.activeSelection?.type === 'person' && ui.activeSelection.id === pid) ui.activeSelection = null;
+      ev.ticketLines.forEach(l => {
+        l.allocations = (l.allocations || []).map(arr => arr.filter(id => id !== pid)).filter(arr => arr.length > 0);
+      });
+      saveApp();
+      renderAssignTab();
+      updateHeaderStats();
+    }
+
+    function selectProductForAssign(lineId) {
+      if (ui.activeSelection?.type === 'person') {
+        const pid = ui.activeSelection.id;
+        const lines = [...getTicketLines()];
+        const line = lines.find(l => l.id === lineId);
+        if (!line) return;
+        if (line.allocations.length >= line.cantidad) { showToast(`Ya están asignadas todas (${line.cantidad}/${line.cantidad})`); return; }
+        line.allocations.push([pid]);
+        setTicketLines(lines);
+        const person = getParticipants().find(a => a.id === pid);
+        showToast(`+1 ${line.nombre} → ${person ? person.name : ''}`);
+        renderAssignTab();
+        updateHeaderStats();
+        return;
+      }
+      ui.activeSelection = (ui.activeSelection?.type === 'line' && ui.activeSelection.id === lineId) ? null : { type: 'line', id: lineId };
+      renderAssignTab();
+    }
+
+    function selectRateForAssign(rateId) {
+      if (ui.activeSelection?.type === 'person') {
+        const pid = ui.activeSelection.id;
+        const ev = getActiveEvent();
+        if (!ev) return;
+        if (!ev.fixedAssignments) ev.fixedAssignments = {};
+        if (ev.fixedAssignments[pid] === rateId) delete ev.fixedAssignments[pid];
+        else ev.fixedAssignments[pid] = rateId;
+        saveApp();
+        renderAssignTab();
+        updateHeaderStats();
+        return;
+      }
+      ui.activeSelection = (ui.activeSelection?.type === 'rate' && ui.activeSelection.id === rateId) ? null : { type: 'rate', id: rateId };
+      renderAssignTab();
+    }
+
+    function handlePersonTapInAssign(pid) {
+      if (!ui.activeSelection || ui.activeSelection.type === 'person') {
+        ui.activeSelection = (ui.activeSelection?.type === 'person' && ui.activeSelection.id === pid) ? null : { type: 'person', id: pid };
+        renderAssignTab();
+        return;
+      }
+      if (ui.activeSelection.type === 'rate') {
+        const ev = getActiveEvent();
+        if (!ev) return;
+        if (!ev.fixedAssignments) ev.fixedAssignments = {};
+        if (ev.fixedAssignments[pid] === ui.activeSelection.id) delete ev.fixedAssignments[pid];
+        else ev.fixedAssignments[pid] = ui.activeSelection.id;
+        saveApp();
+        renderAssignTab();
+        updateHeaderStats();
+        return;
+      }
+      if (ui.activeSelection.type === 'line') {
+        const lines = [...getTicketLines()];
+        const line = lines.find(l => l.id === ui.activeSelection.id);
+        if (!line) return;
+        if (line.allocations.length >= line.cantidad) { showToast(`Ya están asignadas todas (${line.cantidad}/${line.cantidad})`); return; }
+        line.allocations.push([pid]);
+        setTicketLines(lines);
+        if (line.allocations.length >= line.cantidad) { showToast(`¡Completado! ${line.nombre}`); ui.activeSelection = null; }
+        renderAssignTab();
+        updateHeaderStats();
+      }
+    }
+
+    function decrementPersonOnActive(event, pid) {
+      event.stopPropagation();
+      if (!ui.activeSelection) return;
+      if (ui.activeSelection.type === 'rate') {
+        const ev = getActiveEvent();
+        if (ev?.fixedAssignments?.[pid] === ui.activeSelection.id) {
+          delete ev.fixedAssignments[pid];
+          saveApp();
+          renderAssignTab();
+          updateHeaderStats();
+        }
+        return;
+      }
+      if (ui.activeSelection.type === 'line') {
+        const lines = [...getTicketLines()];
+        const line = lines.find(l => l.id === ui.activeSelection.id);
+        if (!line) return;
+        for (let i = line.allocations.length - 1; i >= 0; i--) {
+          if (line.allocations[i].length === 1 && line.allocations[i][0] === pid) {
+            line.allocations.splice(i, 1);
+            setTicketLines(lines);
+            renderAssignTab();
+            updateHeaderStats();
+            return;
+          }
+        }
+      }
+    }
+
+    function unassignSingleAllocation(event, lineId, allocIdx) {
+      event.stopPropagation();
+      const lines = [...getTicketLines()];
+      const line = lines.find(l => l.id === lineId);
+      if (!line) return;
+      line.allocations.splice(allocIdx, 1);
+      setTicketLines(lines);
+      renderAssignTab();
+      updateHeaderStats();
+      showToast(`Devuelto 1× ${line.nombre}`);
+    }
+
+    function openSplitEqualModal() {
+      const attendees = getParticipants();
+      if (!attendees.length) { showToast('Añade primero participantes'); return; }
+      if (!ui.activeSelection || ui.activeSelection.type !== 'line') { showToast('Selecciona primero un producto del ticket'); return; }
+      const line = getTicketLines().find(l => l.id === ui.activeSelection.id);
+      if (!line || line.allocations.length >= line.cantidad) { showToast('Ese producto ya está completo'); return; }
+      const checks = attendees.map(a => `<label class="check-row"><input type="checkbox" name="split-person" value="${a.id}" /><span style="font-weight:700;">${escapeHtml(a.symbol ? a.symbol + ' ' : '')}${escapeHtml(a.name)}</span></label>`).join('');
+      openModal(
+        `Dividir "${escapeHtml(line.nombre)}" (${formatEUR(line.precio_unitario)})`,
+        `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;"><span style="font-size:0.78rem;color:var(--text-muted);">Elige quién comparte:</span><button type="button" class="btn btn-light btn-xs" onclick="document.querySelectorAll('input[name=split-person]').forEach(c=>c.checked=true)">Todos</button></div><div>${checks}</div>`,
+        `<button type="button" class="btn btn-light btn-sm" onclick="closeModal()">Cancelar</button><button type="button" class="btn btn-indigo btn-sm" onclick="applySplitEqual('${line.id}')">Dividir</button>`
+      );
+    }
+
+    function applySplitEqual(lineId) {
+      const selectedIds = Array.from(document.querySelectorAll('input[name=split-person]:checked')).map(c => c.value);
+      if (selectedIds.length < 2) { showToast('Marca al menos 2 personas'); return; }
+      const lines = [...getTicketLines()];
+      const line = lines.find(l => l.id === lineId);
+      if (!line || line.allocations.length >= line.cantidad) { closeModal(); return; }
+      line.allocations.push(selectedIds);
+      setTicketLines(lines);
+      if (line.allocations.length >= line.cantidad) ui.activeSelection = null;
+      closeModal();
+      renderAssignTab();
+      updateHeaderStats();
+      showToast(`Dividido entre ${selectedIds.length} personas`);
+    }
+
+    function autoApplyFixedRatesFromNotes() {
+      const ev = getActiveEvent();
+      if (!ev || !ev.fixedRates?.length) return;
+      if (!ev.fixedAssignments) ev.fixedAssignments = {};
+      let matched = 0;
+      ev.attendees.forEach(a => {
+        const noteLower = (a.note || '').toLowerCase();
+        if (!noteLower) return;
+        const found = ev.fixedRates.find(r => noteLower.includes(r.label.toLowerCase()));
+        if (found) { ev.fixedAssignments[a.id] = found.id; matched++; }
+      });
+      saveApp();
+      renderAssignTab();
+      updateHeaderStats();
+      showToast(matched ? `Asignadas ${matched} cuotas según las notas` : 'No hubo coincidencias');
+    }
+
+    function renderAssignTab() {
+      if (ui.histKey !== histKey()) { ui.histKey = histKey(); ui.hist = [snapLines()]; }
+      document.getElementById('assign-event-select').innerHTML = `<option value="">-- Sin evento --</option>` + app.events.map(e => `<option value="${e.id}" ${app.activeEventId === e.id ? 'selected' : ''}>${escapeHtml(e.name)}</option>`).join('');
+      document.getElementById('assign-group-loader').innerHTML = `<option value="">Elegir grupo...</option>` + app.groups.map(g => `<option value="${g.id}">${escapeHtml(g.name)} (${g.members.length})</option>`).join('');
+
+      const ev = getActiveEvent();
+      const attendees = getParticipants();
+      const lines = getTicketLines();
+      const { perPerson } = computeTotals();
+      document.getElementById('assign-people-count').textContent = attendees.length;
+
+      const banner = document.getElementById('active-product-banner');
+      let activeLine = null, activeRate = null, activePerson = null;
+      if (ui.activeSelection?.type === 'line') activeLine = lines.find(l => l.id === ui.activeSelection.id) || null;
+      else if (ui.activeSelection?.type === 'rate' && ev) activeRate = (ev.fixedRates || []).find(r => r.id === ui.activeSelection.id) || null;
+      else if (ui.activeSelection?.type === 'person') activePerson = attendees.find(a => a.id === ui.activeSelection.id) || null;
+
+      if (activePerson) {
+        banner.className = 'banner banner-emerald';
+        banner.innerHTML = `<span>Asignando a <strong>${escapeHtml(activePerson.symbol ? activePerson.symbol + ' ' : '')}${escapeHtml(activePerson.name)}</strong> — Toca productos abajo.</span><button type="button" class="btn btn-light btn-xs" onclick="ui.activeSelection=null;renderAssignTab()">Listo</button>`;
+      } else if (activeLine) {
+        banner.className = 'banner banner-emerald';
+        banner.innerHTML = `<span>Asignando: <strong>${escapeHtml(activeLine.nombre)}</strong> (${activeLine.allocations.length}/${activeLine.cantidad} · ${formatEUR(activeLine.precio_unitario)})</span>`;
+      } else if (activeRate) {
+        banner.className = 'banner banner-indigo';
+        banner.innerHTML = `<span>Cuota activa: <strong>${escapeHtml(activeRate.label)}</strong> (${formatEUR(activeRate.price)})</span>`;
+      } else {
+        banner.className = 'banner banner-slate';
+        banner.innerHTML = `<span>Toca una <strong>persona</strong> o un <strong>producto</strong> para marcarlo en verde.</span>`;
+      }
+
+      const chipsEl = document.getElementById('assign-people-chips');
+      if (!attendees.length) {
+        chipsEl.innerHTML = `<div class="empty-state" style="width:100%;padding:0.75rem;">Carga un grupo arriba o pulsa <strong>+ Añadir persona</strong>.</div>`;
+      } else {
+        chipsEl.innerHTML = attendees.map(a => {
+          const totalPerson = perPerson[a.id]?.total || 0;
+          const isSelectedPerson = activePerson && activePerson.id === a.id;
+          let activeCount = 0;
+          if (activeLine) (activeLine.allocations || []).forEach(arr => { if (arr.length === 1 && arr[0] === a.id) activeCount++; });
+          else if (activeRate && ev?.fixedAssignments?.[a.id] === activeRate.id) activeCount = 1;
+          return `
+            <div class="person-chip ${isSelectedPerson ? 'selected-person' : (activeCount > 0 ? 'has-active' : '')}">
+              <button type="button" class="person-chip-main" onclick="handlePersonTapInAssign('${a.id}')">
+                <span class="person-chip-name">${escapeHtml(a.symbol ? a.symbol + ' ' : '')}${escapeHtml(a.name)}${a.note ? ` <span style="font-weight:600;color:var(--text-muted);">(${escapeHtml(a.note)})</span>` : ''}</span>
+                <span class="person-chip-sub tabular">${formatEUR(totalPerson)}</span>
+              </button>
+              ${activeCount > 0 ? `<span class="person-chip-count tabular">×${activeCount}</span><button type="button" class="person-chip-minus" onclick="decrementPersonOnActive(event, '${a.id}')">−</button>` : `<button type="button" class="person-chip-remove" onclick="removeParticipantFromActive('${a.id}')">✕</button>`}
+            </div>`;
+        }).join('');
+      }
+
+      const fixedCard = document.getElementById('assign-fixed-card');
+      const fixedList = document.getElementById('assign-fixed-list');
+      if (ev && ev.fixedRates && ev.fixedRates.length) {
+        fixedCard.classList.remove('hidden');
+        fixedList.innerHTML = ev.fixedRates.map(r => {
+          const isActive = activeRate && activeRate.id === r.id;
+          const assignedCount = Object.values(ev.fixedAssignments || {}).filter(id => id === r.id).length;
+          return `<div class="product-card ${isActive ? 'active' : ''}" onclick="selectRateForAssign('${r.id}')"><div class="product-top"><div><div class="product-name">${escapeHtml(r.label)}</div><div class="product-meta tabular">${formatEUR(r.price)} por persona</div></div><span class="badge ${isActive ? 'badge-emerald' : 'badge-indigo'} tabular">${assignedCount} pers.</span></div></div>`;
+        }).join('');
+      } else {
+        fixedCard.classList.add('hidden');
+      }
+
+      const listEl = document.getElementById('assign-products-list');
+      if (!lines.length) { listEl.innerHTML = `<div class="empty-state">No hay productos de ticket cargados.</div>`; return; }
+      const nameMap = {};
+      attendees.forEach(a => nameMap[a.id] = `${a.symbol ? a.symbol + ' ' : ''}${a.name}`);
+      const sortedLines = [...lines].sort((a, b) => (a.allocations.length >= a.cantidad ? 1 : 0) - (b.allocations.length >= b.cantidad ? 1 : 0));
+
+      listEl.innerHTML = sortedLines.map(l => {
+        const doneCount = l.allocations.length;
+        const isDone = doneCount >= l.cantidad;
+        const isActive = activeLine && activeLine.id === l.id;
+        const tagsHtml = l.allocations.map((pids, idx) => `<button type="button" class="alloc-tag" onclick="unassignSingleAllocation(event, '${l.id}', ${idx})">${escapeHtml(pids.map(id => nameMap[id] || '?').join(' + '))} <span>✕</span></button>`).join('');
+        return `<div class="product-card ${isDone ? 'completed' : ''} ${isActive ? 'active' : ''}" onclick="selectProductForAssign('${l.id}')"><div class="product-top"><div style="min-width:0;flex:1;"><div class="product-name">${escapeHtml(l.nombre)}</div><div class="product-meta tabular">${formatEUR(l.precio_unitario)} / ud · Subtotal ${formatEUR(l.cantidad * l.precio_unitario)}</div></div><span class="badge ${isDone ? 'badge-slate' : (isActive ? 'badge-emerald' : 'badge-amber')} tabular">${doneCount}/${l.cantidad}</span></div>${tagsHtml ? `<div class="product-allocs">${tagsHtml}</div>` : ''}</div>`;
+      }).join('');
+    }
+
+    /* ======================== PESTAÑA 3: RESUMEN ======================== */
+    function setSummaryFormat(fmt, skipRender = false) {
+      app.settings.summaryFormat = fmt;
+      saveApp();
+      document.getElementById('fmt-whatsapp').classList.toggle('active', fmt === 'whatsapp');
+      document.getElementById('fmt-email').classList.toggle('active', fmt === 'email');
+      document.getElementById('copy-summary-label').textContent = fmt === 'whatsapp' ? 'Copiar texto para WhatsApp' : 'Copiar texto para Correo';
+      if (!skipRender) renderSummary();
+    }
+
+    function applyTipAndRound(baseAmount, totalBaseAll) {
+      let val = baseAmount;
+      const tipType = app.settings.tipType;
+      const tipVal = Number(app.settings.tipValue) || 0;
+      if (tipType === 'pct' && tipVal > 0) val = val * (1 + tipVal / 100);
+      else if (tipType === 'eur' && tipVal > 0 && totalBaseAll > 0) val = val + (tipVal * (baseAmount / totalBaseAll));
+      const r = app.settings.roundMode;
+      if (r === '0.10' && val > 0) val = Math.ceil(val * 10 - 1e-6) / 10;
+      if (r === '0.50' && val > 0) val = Math.ceil(val * 2 - 1e-6) / 2;
+      if (r === '1' && val > 0) val = Math.ceil(val - 1e-6);
+      return Math.round(val * 100) / 100;
+    }
+
+    function buildSummaryText() {
+      const ev = getActiveEvent();
+      const { totalDisplay, pending, perPerson } = computeTotals();
+      const entries = Object.values(perPerson).filter(p => p.items.length > 0 || p.total > 0).sort((a, b) => b.total - a.total);
+      const totalBaseAll = entries.reduce((acc, p) => acc + p.total, 0);
+      const title = ev ? `${ev.name}${ev.date ? ' - ' + formatDateES(ev.date) : ''}` : 'Cuenta';
+      if (!entries.length) return 'Todavía no hay consumiciones ni cuotas asignadas.';
+
+      if (app.settings.summaryFormat === 'whatsapp') {
+        let out = `🧾 *CuentaJusta — ${title}*\nTotal: *${formatEUR(totalDisplay)}*\n`;
+        if (pending > 0.004) out += `⚠️ Falta por asignar: *${formatEUR(pending)}*\n`;
+        out += `────────────────\n`;
+        entries.forEach(p => {
+          out += `• ${p.symbol ? p.symbol + ' ' : ''}*${p.name}*: *${formatEUR(applyTipAndRound(p.total, totalBaseAll))}*${payNote(p.id, applyTipAndRound(p.total, totalBaseAll))}\n`;
+        });
+        if (app.settings.bizumPhone) out += `────────────────\n📲 Bizum: *${app.settings.bizumPhone}*`;
+        return out.trim();
+      } else {
+        let out = `Asunto: Resumen de gastos — ${title}\n\nHola,\n\nDesglose de "${title}":\n\n`;
+        entries.forEach(p => {
+          out += `- ${p.symbol ? p.symbol + ' ' : ''}${p.name}: ${formatEUR(applyTipAndRound(p.total, totalBaseAll))}\n`;
+        });
+        out += `\nTotal: ${formatEUR(totalDisplay)}\n`;
+        if (app.settings.bizumPhone) out += `Bizum: ${app.settings.bizumPhone}\n`;
+        return out.trim();
+      }
+    }
+
+    function copyIndividualSummary(pid) {
+      const { perPerson } = computeTotals();
+      const entries = Object.values(perPerson).filter(p => p.items.length > 0 || p.total > 0);
+      const totalBaseAll = entries.reduce((acc, p) => acc + p.total, 0);
+      const p = perPerson[pid];
+      if (!p) return;
+      const finalAmt = applyTipAndRound(p.total, totalBaseAll);
+      const grouped = {};
+      p.items.forEach(it => {
+        if (!grouped[it.label]) grouped[it.label] = { count: 0, sum: 0 };
+        grouped[it.label].count++;
+        grouped[it.label].sum += it.amount;
+      });
+      let out = `${p.symbol ? p.symbol + ' ' : ''}*${p.name}* — *${formatEUR(finalAmt)}*\n──────────────\n`;
+      Object.entries(grouped).forEach(([k, v]) => {
+        const lineText = `${v.count > 1 ? `${v.count}× ` : ''}${k.trim()} — ${formatEUR(v.sum)}`;
+        out += k.trim().startsWith('...') ? `  _${lineText}_\n` : `• ${lineText}\n`;
+      });
+      if (app.settings.bizumPhone) out += `──────────────\n📲 Bizum: *${app.settings.bizumPhone}*`;
+      const ok = copyTextToClipboard(out.trim());
+      showToast(ok ? `Desglose de ${p.name} copiado` : 'No se pudo copiar');
+    }
+
+    function renderSummary() {
+      document.getElementById('summary-text-preview').textContent = buildSummaryText();
+      const { perPerson } = computeTotals();
+      const entries = Object.values(perPerson).filter(p => p.items.length > 0 || p.total > 0).sort((a, b) => b.total - a.total);
+      const totalBaseAll = entries.reduce((acc, p) => acc + p.total, 0);
+      const container = document.getElementById('summary-people-cards');
+      if (!entries.length) { container.innerHTML = `<div class="card"><div class="empty-state">Asigna productos o cuotas en <strong>Repartir</strong>.</div></div>`; return; }
+      container.innerHTML = entries.map(p => {
+        const finalAmt = applyTipAndRound(p.total, totalBaseAll);
+        const grouped = {};
+        p.items.forEach(it => {
+          if (!grouped[it.label]) grouped[it.label] = { count: 0, sum: 0 };
+          grouped[it.label].count++;
+          grouped[it.label].sum += it.amount;
+        });
+        const linesHtml = Object.entries(grouped).map(([k, v]) => `<div style="display:flex;justify-content:space-between;font-size:0.84rem;color:var(--text-muted);margin-top:3px;"><span>${v.count > 1 ? `${v.count}× ` : ''}${escapeHtml(k)}</span><span class="tabular" style="font-weight:600;color:var(--text);">${formatEUR(v.sum)}</span></div>`).join('');
+        return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;border-bottom:1px solid var(--border);padding-bottom:0.45rem;margin-bottom:0.4rem;flex-wrap:wrap;"><span style="font-weight:800;font-size:0.98rem;">${escapeHtml(p.symbol ? p.symbol + ' ' : '')}${escapeHtml(p.name)}</span><div style="display:flex;align-items:center;gap:0.5rem;"><span style="font-weight:800;font-size:1.05rem;color:var(--emerald-700);" class="tabular">${formatEUR(finalAmt)}</span><button type="button" class="btn btn-light btn-xs" onclick="copyIndividualSummary('${p.id}')">Copiar</button></div></div>${linesHtml}</div>`;
+      }).join('');
+      renderPayments(entries, totalBaseAll);
+    }
+
+    /* ======================== COBROS Y CAMBIO ======================== */
+    function payInfo(pid, due) {
+      const p = getActiveEvent()?.paid?.[pid] || { given: 0, back: 0 };
+      const diff = Math.round((p.given - p.back - due) * 100) / 100;
+      return { ...p, diff };
+    }
+
+    function payNote(pid, due) {
+      const p = payInfo(pid, due);
+      if (!p.given) return '';
+      if (p.diff > 0) return ` (devolver ${formatEUR(p.diff)})`;
+      return p.diff < 0 ? ` (faltan ${formatEUR(-p.diff)})` : ' ✅';
+    }
+
+    function setPaid(pid, value) {
+      const ev = getActiveEvent();
+      const given = Math.max(0, Math.round((parseFloat(String(value).replace(',', '.')) || 0) * 100) / 100);
+      (ev.paid ||= {})[pid] = { given, back: 0 };
+      saveApp(); renderSummary();
+    }
+
+    function giveChange(pid, amount) {
+      const p = getActiveEvent().paid[pid];
+      p.back = Math.round((p.back + amount) * 100) / 100;
+      saveApp(); renderSummary();
+    }
+
+    function renderPayments(entries, totalBaseAll) {
+      const box = document.getElementById('summary-people-cards');
+      let due = 0, cash = 0, owe = 0, missing = 0;
+      entries.forEach((e, i) => {
+        const amt = applyTipAndRound(e.total, totalBaseAll);
+        const p = payInfo(e.id, amt);
+        due += amt; cash += p.given - p.back;
+        if (p.diff > 0) owe += p.diff; else missing -= p.diff;
+        const state = !p.given ? `<button type="button" class="btn btn-light btn-xs" onclick="setPaid('${e.id}', ${amt})">Pagó justo</button>`
+          : p.diff > 0 ? `<button type="button" class="btn btn-dark btn-xs" onclick="giveChange('${e.id}', ${p.diff})">Devolver ${formatEUR(p.diff)} ✓</button>`
+          : p.diff < 0 ? `<strong>Faltan ${formatEUR(-p.diff)}</strong>` : '<strong>✅ Pagado</strong>';
+        box.children[i].insertAdjacentHTML('beforeend', `<div style="display:flex;gap:8px;align-items:center;margin-top:0.5rem;flex-wrap:wrap;">
+          <label>Entrega <input class="input" type="number" inputmode="decimal" min="0" step="0.01" style="width:6rem;padding:0.3rem;" value="${p.given || ''}" onchange="setPaid('${e.id}', this.value)"> €</label>${state}</div>`);
+      });
+      if (cash > 0.004) box.insertAdjacentHTML('afterbegin', `<div class="card" id="cash-box"><strong>En mano: ${formatEUR(cash)}</strong> de ${formatEUR(due)}<br>Falta cobrar: ${formatEUR(missing)} · Por devolver: ${formatEUR(owe)}</div>`);
+    }
+
+    function copySummaryText() {
+      const ok = copyTextToClipboard(buildSummaryText());
+      showToast(ok ? 'Resumen copiado al portapapeles' : 'No se pudo copiar');
+    }
+
+    /* ======================== PESTAÑA 4: GRUPOS Y EVENTOS ======================== */
+    function setGroupsSubtab(sub) {
+      ui.groupsSubtab = sub;
+      document.getElementById('subtab-groups-btn').classList.toggle('active', sub === 'groups');
+      document.getElementById('subtab-events-btn').classList.toggle('active', sub === 'events');
+      document.getElementById('subtab-groups').classList.toggle('hidden', sub !== 'groups');
+      document.getElementById('subtab-events').classList.toggle('hidden', sub !== 'events');
+      renderGroupsTab();
+    }
+
+    function setNewMemberSymbol(sym) {
+      ui.newMemberSymbol = sym;
+      document.getElementById('sym-new-female').classList.toggle('active', sym === '♀️');
+      document.getElementById('sym-new-male').classList.toggle('active', sym === '♂️');
+      document.getElementById('sym-new-none').classList.toggle('active', sym === '');
+    }
+
+    function setNewGuestSymbol(sym) {
+      ui.newGuestSymbol = sym;
+      document.getElementById('sym-ev-female').classList.toggle('active', sym === '♀️');
+      document.getElementById('sym-ev-male').classList.toggle('active', sym === '♂️');
+      document.getElementById('sym-ev-none').classList.toggle('active', sym === '');
+    }
+
+    function openNewGroupModal() {
+      openModal('Nuevo grupo', `<input id="modal-group-name" type="text" class="input" placeholder="Ej. Amigos, Pádel, Trabajo..." />`, `<button type="button" class="btn btn-light btn-sm" onclick="closeModal()">Cancelar</button><button type="button" class="btn btn-primary btn-sm" onclick="createGroup()">Crear</button>`);
+    }
+
+    function createGroup() {
+      const name = document.getElementById('modal-group-name').value.trim();
+      if (!name) return;
+      const grp = { id: uid('grp'), name, members: [] };
+      app.groups.push(grp);
+      ui.editingGroupId = grp.id;
+      saveApp();
+      closeModal();
+      renderGroupsTab();
+      showToast(`Grupo "${name}" creado`);
+    }
+
+    function openRenameGroupModal() {
+      const g = getEditingGroup();
+      if (!g) return;
+      openModal('Renombrar grupo', `<input id="modal-rename-group" type="text" class="input" value="${escapeHtml(g.name)}" />`, `<button type="button" class="btn btn-light btn-sm" onclick="closeModal()">Cancelar</button><button type="button" class="btn btn-primary btn-sm" onclick="renameGroup()">Guardar</button>`);
+    }
+
+    function renameGroup() {
+      const g = getEditingGroup();
+      const name = document.getElementById('modal-rename-group').value.trim();
+      if (!g || !name) return;
+      g.name = name;
+      saveApp();
+      closeModal();
+      renderGroupsTab();
+      showToast('Grupo renombrado');
+    }
+
+    function confirmDeleteGroup() {
+      const g = getEditingGroup();
+      if (!g) return;
+      openModal(`¿Eliminar "${escapeHtml(g.name)}"?`, '<p>Se eliminará el grupo y sus integrantes.</p>', `<button type="button" class="btn btn-light btn-sm" onclick="closeModal()">Cancelar</button><button type="button" class="btn btn-danger-solid btn-sm" onclick="deleteGroup()">Sí, eliminar</button>`);
+    }
+
+    function deleteGroup() {
+      app.groups = app.groups.filter(g => g.id !== ui.editingGroupId);
+      ui.editingGroupId = app.groups[0]?.id || null;
+      saveApp();
+      closeModal();
+      renderGroupsTab();
+      showToast('Grupo eliminado');
+    }
+
+    function selectGroupForEdit(groupId) {
+      ui.editingGroupId = groupId;
+      renderGroupsTab();
+    }
+
+    function addMemberToGroup(event) {
+      event.preventDefault();
+      const g = getEditingGroup();
+      if (!g) return;
+      const input = document.getElementById('new-member-name');
+      const name = input.value.trim();
+      if (!name) return;
+      g.members.push({ name, symbol: ui.newMemberSymbol });
+      input.value = '';
+      saveApp();
+      renderGroupsTab();
+      showToast(`${name} añadido/a`);
+    }
+
+    /* ---- IMPORTADOR POR LOTES EN GRUPOS ---- */
+    function parseBatchPeopleLines(raw) {
+      const metadataPrefixRegex = /^(hora|fecha|lugar|sitio|direcci[oó]n|nota|notas|precio|precios|parking|info|mesa|bizum)\s*[:;\-]/i;
+      const weekdayRegex = /^(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)\b/i;
+      const standaloneDateRegex = /^\d{1,2}[\/\-.]\d{1,2}([\/\-.]\d{2,4})?$/;
+      const standaloneTimeRegex = /^\d{1,2}[:.]\d{2}(\s*h|\s*aprox\.?)?$/i;
+
+      const results = [];
+      raw.split(/\r?\n/).forEach(line => {
+        const trimmed = line.trim();
+        if (!trimmed) return;
+        const lower = trimmed.toLowerCase();
+        if (lower.includes('http') || lower.includes('evento cerrado')) return;
+        if (metadataPrefixRegex.test(trimmed)) return;
+        if (weekdayRegex.test(trimmed)) return;
+        if (standaloneDateRegex.test(trimmed) || standaloneTimeRegex.test(trimmed)) return;
+
+        let symbol = '';
+        if (trimmed.includes('🟣') || trimmed.includes('♀')) symbol = '♀️';
+        else if (trimmed.includes('🎱') || trimmed.includes('♂')) symbol = '♂️';
+
+        // Quitar posibles notas entre paréntesis
+        const withoutNote = trimmed.replace(/\([^)]*\)/g, '').trim();
+        const name = withoutNote
+          .replace(/♀️|♀|♂️|♂|🟣|🎱/g, '')
+          .replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '')
+          .replace(/^[•\-*\d.)\s]+/, '')
+          .trim();
+
+        if (/^(somos|total)\b/i.test(name)) return;
+        if (!name || name.length < 2 || name.length > 45) return;
+        if (metadataPrefixRegex.test(name) || weekdayRegex.test(name) || standaloneDateRegex.test(name) || standaloneTimeRegex.test(name)) return;
+
+        results.push({ name, symbol });
+      });
+      return results;
+    }
+
+    function importBatchIntoGroup() {
+      const g = getEditingGroup();
+      if (!g) return;
+      const ta = document.getElementById('group-batch-import');
+      const raw = ta.value || '';
+      if (!raw.trim()) { showToast('Pega primero el listado de nombres'); return; }
+
+      const parsed = parseBatchPeopleLines(raw);
+      if (!parsed.length) { showToast('No se detectaron nombres válidos'); return; }
+
+      let added = 0;
+      parsed.forEach(p => {
+        if (!g.members.some(m => m.name.toLowerCase() === p.name.toLowerCase())) {
+          g.members.push(p);
+          added++;
+        }
+      });
+
+      ta.value = '';
+      saveApp();
+      renderGroupsTab();
+      showToast(added ? `Añadidas ${added} personas al grupo "${g.name}"` : 'Todas las personas ya estaban en el grupo');
+    }
+
+    function updateMemberSymbol(idx, sym) {
+      const g = getEditingGroup();
+      if (!g || !g.members[idx]) return;
+      g.members[idx].symbol = sym;
+      saveApp();
+      renderGroupsTab();
+    }
+
+    function removeMemberFromGroup(idx) {
+      const g = getEditingGroup();
+      if (!g) return;
+      g.members.splice(idx, 1);
+      saveApp();
+      renderGroupsTab();
+    }
+
+    /* ---- EVENTOS (CON BOTÓN CREAR 100% FIABLE) ---- */
+    function openNewEventModal() {
+      openModal(
+        'Nuevo evento',
+        `<div style="display:grid;gap:0.6rem;">
+          <div>
+            <label class="field-label">Nombre del evento</label>
+            <input id="modal-ev-name" type="text" class="input" placeholder="Ej. Comida, Cena, Barbacoa..." onkeydown="if(event.key==='Enter'){event.preventDefault();createEvent();}" />
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label">Fecha</label>
+              <input id="modal-ev-date" type="date" class="input" value="${todayISO()}" />
+            </div>
+            <div>
+              <label class="field-label">Hora</label>
+              <input id="modal-ev-time" type="time" class="input" />
+            </div>
+          </div>
+        </div>`,
+        `
+          <button type="button" class="btn btn-light btn-sm" onclick="closeModal()">Cancelar</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="createEvent()">Crear</button>
+        `
+      );
+      setTimeout(() => {
+        const inp = document.getElementById('modal-ev-name');
+        if (inp) inp.focus();
+      }, 60);
+    }
+
+    function createEvent() {
+      const nameEl = document.getElementById('modal-ev-name');
+      const dateEl = document.getElementById('modal-ev-date');
+      const timeEl = document.getElementById('modal-ev-time');
+      const name = nameEl ? nameEl.value.trim() : '';
+
+      if (!name) {
+        showToast('Escribe un nombre para el evento');
+        if (nameEl) nameEl.focus();
+        return;
+      }
+
+      const ev = {
+        id: uid('ev'),
+        name,
+        date: (dateEl && dateEl.value) ? dateEl.value : todayISO(),
+        time: (timeEl && timeEl.value) ? timeEl.value : '',
+        location: '',
+        notes: '',
+        fixedRates: [],
+        attendees: [],
+        ticketLines: app.standaloneTicket.splice(0),
+        fixedAssignments: {}
+      };
+      moveTicketImage(ev); app.events.unshift(ev);
+      ui.editingEventId = ev.id;
+      app.activeEventId = ev.id;
+      saveApp();
+      closeModal();
+      renderGroupsTab();
+      updateHeaderStats();
+      showToast(`Evento "${name}" creado`);
+    }
+
+    function createQuickEvent(defaultName) {
+      const ev = { id: uid('ev'), name: defaultName, date: todayISO(), time: '', location: '', notes: '', fixedRates: [], attendees: [], ticketLines: app.standaloneTicket.splice(0), fixedAssignments: {} };
+      moveTicketImage(ev); app.events.unshift(ev);
+      ui.editingEventId = ev.id;
+      app.activeEventId = ev.id;
+      saveApp();
+      renderGroupsTab();
+      updateHeaderStats();
+      showToast(`Evento "${defaultName}" listo`);
+    }
+
+    function selectEventForEdit(evId) {
+      ui.editingEventId = evId;
+      renderGroupsTab();
+    }
+
+    function useEditingEvent() {
+      const ev = getEditingEvent();
+      if (!ev) return;
+      app.activeEventId = ev.id;
+      ui.activeSelection = null;
+      saveApp();
+      updateHeaderStats();
+      switchTab('assign');
+      showToast(`Evento activo: ${ev.name}`);
+    }
+
+    function updateEditingEventField(field, value) {
+      const ev = getEditingEvent();
+      if (!ev) return;
+      ev[field] = value;
+      saveApp();
+      if (ev.id === app.activeEventId) updateHeaderStats();
+      const btnTitle = document.getElementById(`ev-card-title-${ev.id}`);
+      if (btnTitle) btnTitle.textContent = ev.name || 'Sin nombre';
+    }
+
+    function confirmDeleteEvent() {
+      const ev = getEditingEvent();
+      if (!ev) return;
+      openModal(`¿Eliminar "${escapeHtml(ev.name)}"?`, '<p>Se eliminará el evento, sus asistentes y su ticket.</p>', `<button type="button" class="btn btn-light btn-sm" onclick="closeModal()">Cancelar</button><button type="button" class="btn btn-danger-solid btn-sm" onclick="deleteEvent()">Sí, eliminar</button>`);
+    }
+
+    function deleteEvent() {
+      const delId = ui.editingEventId;
+      idbSet("ticketImg:" + delId, "");
+      app.events = app.events.filter(e => e.id !== delId);
+      if (app.activeEventId === delId) app.activeEventId = app.events[0]?.id || null;
+      ui.editingEventId = app.events[0]?.id || null;
+      saveApp();
+      closeModal();
+      renderGroupsTab();
+      updateHeaderStats();
+      showToast('Evento eliminado');
+    }
+
+    function addFixedRateToEvent(event) {
+      event.preventDefault();
+      const ev = getEditingEvent();
+      if (!ev) return;
+      const label = document.getElementById('ev-rate-label').value.trim();
+      const price = Math.max(0, Math.round((parseFloat(document.getElementById('ev-rate-price').value) || 0) * 100) / 100);
+      if (!label) return;
+      ev.fixedRates.push({ id: uid('rate'), label, price });
+      event.target.reset();
+      saveApp();
+      renderGroupsTab();
+      showToast(`Tarifa "${label}" añadida`);
+    }
+
+    function removeFixedRateFromEvent(rateId) {
+      const ev = getEditingEvent();
+      if (!ev) return;
+      ev.fixedRates = ev.fixedRates.filter(r => r.id !== rateId);
+      Object.keys(ev.fixedAssignments || {}).forEach(pid => { if (ev.fixedAssignments[pid] === rateId) delete ev.fixedAssignments[pid]; });
+      saveApp();
+      renderGroupsTab();
+      updateHeaderStats();
+    }
+
+    function addGuestToEvent(event) {
+      event.preventDefault();
+      const ev = getEditingEvent();
+      if (!ev) return;
+      const name = document.getElementById('ev-guest-name').value.trim();
+      const note = document.getElementById('ev-guest-note').value.trim();
+      if (!name) return;
+      ev.attendees.push({ id: uid('att'), name, symbol: ui.newGuestSymbol, note });
+      document.getElementById('ev-guest-name').value = '';
+      document.getElementById('ev-guest-note').value = '';
+      saveApp();
+      renderGroupsTab();
+      showToast(`${name} añadido/a`);
+    }
+
+    function openAddFromGroupToEventModal() {
+      const ev = getEditingEvent();
+      if (!ev) return;
+      if (!app.groups.length) { showToast('Crea primero un grupo'); return; }
+      const html = app.groups.map(g => `<div style="margin-bottom:0.6rem;"><div style="font-weight:800;font-size:0.86rem;margin-bottom:0.3rem;">${escapeHtml(g.name)}</div><div style="display:flex;flex-wrap:wrap;gap:0.38rem;">${g.members.map((m, idx) => `<label class="check-row" style="margin:0;padding:0.38rem 0.6rem;"><input type="checkbox" name="ev-add-member" value="${escapeHtml(g.id)}:${idx}" /><span style="font-size:0.8rem;font-weight:700;">${escapeHtml(m.symbol ? m.symbol + ' ' : '')}${escapeHtml(m.name)}</span></label>`).join('') || '<span style="font-size:0.78rem;color:var(--text-muted);">Sin integrantes</span>'}</div></div>`).join('');
+      openModal('Añadir desde grupos', `<div style="max-height:50vh;overflow-y:auto;">${html}</div>`, `<button type="button" class="btn btn-light btn-sm" onclick="closeModal()">Cancelar</button><button type="button" class="btn btn-primary btn-sm" onclick="addSelectedGroupMembersToEvent()">Añadir seleccionados</button>`);
+    }
+
+    function addSelectedGroupMembersToEvent() {
+      const ev = getEditingEvent();
+      if (!ev) return;
+      const checked = Array.from(document.querySelectorAll('input[name=ev-add-member]:checked')).map(c => c.value);
+      let added = 0;
+      checked.forEach(token => {
+        const [gid, idxStr] = token.split(':');
+        const g = app.groups.find(x => x.id === gid);
+        const m = g?.members[parseInt(idxStr, 10)];
+        if (m && !ev.attendees.some(a => a.name.toLowerCase() === m.name.toLowerCase())) {
+          ev.attendees.push({ id: uid('att'), name: m.name, symbol: m.symbol || '', note: '' });
+          added++;
+        }
+      });
+      saveApp();
+      closeModal();
+      renderGroupsTab();
+      showToast(`Añadidas ${added} personas`);
+    }
+
+    function updateEventAttendeeNote(attId, note) {
+      const ev = getEditingEvent();
+      const att = ev?.attendees.find(a => a.id === attId);
+      if (!att) return;
+      att.note = note;
+      saveApp();
+    }
+
+    function openEmojiPickerForAttendee(attId) {
+      const ev = getEditingEvent();
+      const att = ev?.attendees.find(a => a.id === attId);
+      if (!att) return;
+      const gridHtml = QUICK_EMOJIS.map(em => `<button type="button" class="emoji-option-btn" onclick="applyEmojiToAttendee('${att.id}', '${em}')">${em}</button>`).join('');
+      openModal(`Icono rápido para ${att.name}`, `<div class="emoji-grid">${gridHtml}</div>`, `<button type="button" class="btn btn-danger btn-sm" onclick="clearAttendeeNote('${att.id}')">Limpiar nota</button><button type="button" class="btn btn-light btn-sm" onclick="closeModal()">Cerrar</button>`);
+    }
+
+    function applyEmojiToAttendee(attId, emoji) {
+      const ev = getEditingEvent();
+      const att = ev?.attendees.find(a => a.id === attId);
+      if (!att) return;
+      const cur = (att.note || '').trim();
+      att.note = cur ? `${cur} ${emoji}` : emoji;
+      saveApp();
+      closeModal();
+      renderGroupsTab();
+    }
+
+    function clearAttendeeNote(attId) {
+      const ev = getEditingEvent();
+      const att = ev?.attendees.find(a => a.id === attId);
+      if (!att) return;
+      att.note = '';
+      saveApp();
+      closeModal();
+      renderGroupsTab();
+    }
+
+    function removeAttendeeFromEvent(attId) {
+      const ev = getEditingEvent();
+      if (!ev) return;
+      ev.attendees = ev.attendees.filter(a => a.id !== attId);
+      if (ev.fixedAssignments) delete ev.fixedAssignments[attId];
+      saveApp();
+      renderGroupsTab();
+    }
+
+    function confirmClearAllAttendees() {
+      const ev = getEditingEvent();
+      if (!ev || !ev.attendees.length) return;
+      openModal('¿Borrar todos los asistentes?', '<p>Se eliminarán todas las personas de este evento.</p>', `<button type="button" class="btn btn-light btn-sm" onclick="closeModal()">Cancelar</button><button type="button" class="btn btn-danger-solid btn-sm" onclick="clearAllAttendees()">Sí, borrar</button>`);
+    }
+
+    function clearAllAttendees() {
+      const ev = getEditingEvent();
+      if (!ev) return;
+      ev.attendees = [];
+      ev.fixedAssignments = {};
+      saveApp();
+      closeModal();
+      renderGroupsTab();
+      updateHeaderStats();
+      showToast('Asistentes borrados');
+    }
+
+    function importWhatsAppIntoEvent() {
+      const ev = getEditingEvent();
+      const raw = document.getElementById('ev-whatsapp-import').value;
+      if (!ev || !raw.trim()) return;
+      const parsed = parseBatchPeopleLines(raw);
+      if (!parsed.length) { showToast('No se detectaron asistentes'); return; }
+      let added = 0;
+      parsed.forEach(p => {
+        if (!ev.attendees.some(a => a.name.toLowerCase() === p.name.toLowerCase())) {
+          ev.attendees.push({ id: uid('att'), name: p.name, symbol: p.symbol, note: '' });
+          added++;
+        }
+      });
+      document.getElementById('ev-whatsapp-import').value = '';
+      saveApp();
+      renderGroupsTab();
+      showToast(`Añadidos ${added} asistentes`);
+    }
+
+    function copyEventListForWhatsApp() {
+      const ev = getEditingEvent();
+      if (!ev) return;
+      let text = `📅 *${ev.name}*\n`;
+      if (ev.date) text += `Fecha: ${formatDateES(ev.date)}\n`;
+      if (ev.time) text += `Hora: ${ev.time}\n`;
+      if (ev.location) text += `Lugar: ${ev.location}\n`;
+      if (ev.notes) text += `\n${ev.notes}\n`;
+      if (ev.fixedRates?.length) { text += `\n`; ev.fixedRates.forEach(r => { text += `• ${r.label}: ${formatEUR(r.price)}\n`; }); }
+      text += `\n`;
+      ev.attendees.forEach((a, i) => { text += `${String(i + 1).padStart(2, '0')}. ${a.symbol || ''}${a.name}${a.note ? ` (${a.note})` : ''}\n`; });
+      showToast(copyTextToClipboard(text.trim()) ? 'Evento copiado para WhatsApp' : 'No se pudo copiar');
+    }
+
+    function renderGroupsTab() {
+      const gList = document.getElementById('groups-list');
+      if (!app.groups.length) {
+        gList.innerHTML = `<div class="empty-state">Aún no tienes grupos creados. Pulsa <strong>+ Nuevo grupo</strong>.</div>`;
+        document.getElementById('group-editor-card').classList.add('hidden');
+      } else {
+        gList.innerHTML = app.groups.map(g => {
+          const isEd = g.id === ui.editingGroupId;
+          return `<div class="item-row" style="cursor:pointer;${isEd ? 'border-color:var(--emerald-500);background:var(--emerald-50);' : ''}" onclick="selectGroupForEdit('${g.id}')"><div><div style="font-weight:800;">${escapeHtml(g.name)}</div><div style="font-size:0.78rem;color:var(--text-muted);">${g.members.length} personas</div></div><span class="badge ${isEd ? 'badge-emerald' : 'badge-slate'}">${isEd ? 'Editando' : 'Abrir'}</span></div>`;
+        }).join('');
+
+        const activeGrp = getEditingGroup();
+        if (activeGrp) {
+          document.getElementById('group-editor-card').classList.remove('hidden');
+          document.getElementById('editing-group-name').textContent = activeGrp.name;
+          document.getElementById('editing-group-count').textContent = activeGrp.members.length;
+          document.getElementById('group-members-list').innerHTML = activeGrp.members.length ? activeGrp.members.map((m, idx) => `
+            <div class="item-row">
+              <div style="font-weight:700;min-width:0;flex:1;">${escapeHtml(m.name)}</div>
+              <div class="symbol-group">
+                <button type="button" class="symbol-btn ${m.symbol === '♀️' ? 'active' : ''}" onclick="updateMemberSymbol(${idx}, '♀️')">♀️</button>
+                <button type="button" class="symbol-btn ${m.symbol === '♂️' ? 'active' : ''}" onclick="updateMemberSymbol(${idx}, '♂️')">♂️</button>
+                <button type="button" class="symbol-btn ${!m.symbol ? 'active' : ''}" onclick="updateMemberSymbol(${idx}, '')">No</button>
+              </div>
+              <button type="button" class="btn btn-danger btn-xs" onclick="removeMemberFromGroup(${idx})">✕</button>
+            </div>`).join('') : `<div class="empty-state">Añade personas arriba o pega una lista en lote.</div>`;
+        }
+      }
+
+      const eList = document.getElementById('events-list');
+      if (!app.events.length) {
+        eList.innerHTML = `<div class="empty-state"><p style="margin-bottom:0.6rem;font-weight:600;">Organiza tu próximo evento antes de añadir asistentes o tickets:</p><div style="display:flex;gap:0.5rem;justify-content:center;flex-wrap:wrap;"><button type="button" class="btn btn-primary btn-sm" onclick="createQuickEvent('Comida')">🍽️ Comida</button><button type="button" class="btn btn-dark btn-sm" onclick="createQuickEvent('Cena')">🌙 Cena</button><button type="button" class="btn btn-light btn-sm" onclick="openNewEventModal()">+ Personalizado</button></div></div>`;
+        document.getElementById('event-editor-card').classList.add('hidden');
+      } else {
+        eList.innerHTML = app.events.map(ev => {
+          const isEd = ev.id === ui.editingEventId;
+          const isAct = ev.id === app.activeEventId;
+          return `<div class="item-row" style="cursor:pointer;${isEd ? 'border-color:var(--emerald-500);background:var(--emerald-50);' : ''}" onclick="selectEventForEdit('${ev.id}')"><div style="min-width:0;flex:1;"><div id="ev-card-title-${ev.id}" style="font-weight:800;" class="truncate">${escapeHtml(ev.name)}</div><div style="font-size:0.78rem;color:var(--text-muted);">${ev.date ? formatDateES(ev.date) : 'Sin fecha'} · ${ev.attendees.length} asistentes</div></div>${isAct ? '<span class="badge badge-emerald">Activo</span>' : '<span class="badge badge-slate">Abrir</span>'}</div>`;
+        }).join('');
+
+        const edEv = getEditingEvent();
+        if (edEv) {
+          document.getElementById('event-editor-card').classList.remove('hidden');
+          document.getElementById('ev-name').value = edEv.name || '';
+          document.getElementById('ev-date').value = edEv.date || '';
+          document.getElementById('ev-time').value = edEv.time || '';
+          document.getElementById('ev-location').value = edEv.location || '';
+          document.getElementById('ev-notes').value = edEv.notes || '';
+          document.getElementById('ev-attendees-count').textContent = edEv.attendees.length;
+          document.getElementById('ev-rates-list').innerHTML = (edEv.fixedRates || []).map(r => `<div class="item-row"><div style="font-weight:700;">${escapeHtml(r.label)} · <span style="color:var(--indigo-600);" class="tabular">${formatEUR(r.price)}</span></div><button type="button" class="btn btn-danger btn-xs" onclick="removeFixedRateFromEvent('${r.id}')">✕</button></div>`).join('');
+          document.getElementById('ev-attendees-list').innerHTML = edEv.attendees.length ? edEv.attendees.map(a => `<div class="attendee-inline-row"><span class="attendee-inline-name">${escapeHtml(a.symbol ? a.symbol + ' ' : '')}${escapeHtml(a.name)}</span><button type="button" class="btn-emoji-pick" onclick="openEmojiPickerForAttendee('${a.id}')">😀</button><input type="text" class="attendee-inline-note" value="${escapeHtml(a.note || '')}" oninput="updateEventAttendeeNote('${a.id}', this.value)" placeholder="nota..." /><button type="button" class="btn btn-danger btn-xs" style="flex-shrink:0;" onclick="removeAttendeeFromEvent('${a.id}')">✕</button></div>`).join('') : `<div class="empty-state" style="padding:0.75rem;">Sin asistentes todavía.</div>`;
+        }
+      }
+    }
+
+    /* ======================== ARRANQUE ======================== */
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadApp();
+      renderTicketTab();
+      updateHeaderStats();
+    });
+  </script>
+</body>
+</html>
